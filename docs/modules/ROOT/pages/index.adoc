@@ -7,7 +7,7 @@
 
 include::partial$abstract.adoc[]
 
-*Version 1.4 Working Group Approved 20 November 2026* · xref:_version_history[]
+*Version 1.4 Working Group Approved 30 November 2026* · xref:_version_history[]
 
 [IMPORTANT]
 =====
