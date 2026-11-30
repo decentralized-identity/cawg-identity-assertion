@@ -3,6 +3,10 @@
 
 _This section is non-normative._
 
+*30 November 2026*
+
+* Clarified that an X.509 identity assertion whose chain of trust cannot be verified is reported as `cawg.identity.well-formed` together with `cawg.x509.credential.untrusted`, rather than rejected.
+
 *20 November 2026*
 
 * Extended the lifetime of the interim trust model for X.509 certificates to 31 December 2027.

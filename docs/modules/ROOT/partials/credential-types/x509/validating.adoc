@@ -20,7 +20,10 @@ Then, a chain of trust SHOULD be verified from the credential to a trust anchor 
 If a `notBefore` date/time is present in a trust anchor configuration, that configuration MUST NOT validate signatures whose time stamp (or current time, if no time stamp is present) is before that date/time.
 If a `notAfter` date/time is present, that configuration MUST NOT validate signatures whose time stamp (or current time, if no time stamp is present) is after that date/time.
 
-If a chain of trust cannot be verified, the *<<_identity_assertion,identity assertion>>* MUST be rejected with a failure code of `cawg.x509.credential.untrusted`; otherwise, the *<<_identity_assertion,identity assertion>>* signature MUST be assigned a success code of `cawg.x509.credential.trusted`.
+If a chain of trust cannot be verified, the validator MUST issue a failure code of `cawg.x509.credential.untrusted`; otherwise, the *<<_identity_assertion,identity assertion>>* signature MUST be assigned a success code of `cawg.x509.credential.trusted`.
+A chain of trust that cannot be verified means that the validator could not identify a root of trust for the _<<_named_actor,named actor>>._
+It does not, on its own, reject the *<<_identity_assertion,identity assertion>>,* and validation MUST continue as described in the rest of this section.
+If the *<<_identity_assertion,identity assertion>>* is otherwise validated, the validator MUST issue the success code `cawg.identity.well-formed` and MUST NOT issue `cawg.identity.trusted`.
 
 A validator MUST NOT issue the status `cawg.identity.trusted` for an *<<_identity_assertion,identity assertion>>* unless the _X.509 certificate_ is found to comply with the trust model as described in xref:_trust_model_for_x_509_certificates[xrefstyle=full].
 
@@ -190,6 +193,7 @@ The failure code `cawg.identity.credential_revoked` defined in xref:_status_code
 |`cawg.x509.credential.untrusted`
 | Failure
 | A chain of trust could not be verified from the *<<_identity_assertion,identity assertion>>* signing certificate to any configured trust anchor, or a CA certificate in the chain was determined to be revoked.
+When issued because a chain of trust could not be verified, this code MAY accompany `cawg.identity.well-formed`.
 
 |`cawg.x509.signature.validated`
 | Success
