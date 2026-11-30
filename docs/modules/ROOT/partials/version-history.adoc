@@ -7,6 +7,7 @@ _This section is non-normative._
 
 * Changed the `url` field of identity assertion status codes from the assertion's label to a JUMBF URI reference, consistent with the C2PA technical specification.
 * Clarified that an X.509 identity assertion whose chain of trust cannot be verified is reported as `cawg.identity.well-formed` together with `cawg.x509.credential.untrusted`, rather than rejected.
+* Fix `cawg.crypto_wallet` entry in ICA example credential.
 
 *20 November 2026*
 
