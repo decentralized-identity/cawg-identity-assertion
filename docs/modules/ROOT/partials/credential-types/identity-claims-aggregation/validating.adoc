@@ -168,6 +168,8 @@ If the validator has completed the process without generating any failure codes,
 
 ===== Status codes
 
+As described in xref:_status_codes[xrefstyle=full], the failure codes below describe the *<<_identity_assertion,identity assertion>>* only and do not, on their own, make the _<<C2PA Manifest>>_ invalid.
+
 [width="100%",cols="4,4,10",options="header"]
 |=======================
 | Value

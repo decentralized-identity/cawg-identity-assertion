@@ -6,6 +6,13 @@ These follow the format defined by the section titled link:++https://spec.c2pa.o
 The `url` field for a status code MUST always be the label of the *<<_identity_assertion,identity assertion>>.*
 It is omitted from the tables below.
 
+The status codes defined in this specification, including those defined in xref:_credentials_signatures_and_validation_methods[xrefstyle=full], describe the *<<_identity_assertion,identity assertion>>* only.
+A failure code defined in this specification MUST NOT, on its own, cause a validator to consider the _<<C2PA Manifest>>_ that contains the *<<_identity_assertion,identity assertion>>* invalid.
+A validator that reports these status codes in the validation results of the _<<C2PA Manifest>>_ MUST report them as applying to the *<<_identity_assertion,identity assertion>>,* as described by the `url` field above.
+
+NOTE: For example, an *<<_identity_assertion,identity assertion>>* whose credential was issued by an entity that the validator does not trust results in a failure code for that *<<_identity_assertion,identity assertion>>,* but does not make the _<<C2PA Manifest>>_ invalid.
+Whether an issuer is trusted depends on the validator's local trust configuration.
+
 ==== Success codes
 
 [width="100%",cols="4,10",options="header"]
