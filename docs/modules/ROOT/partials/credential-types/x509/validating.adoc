@@ -173,6 +173,8 @@ Otherwise:
 The following status codes are specific to the validation of *<<_identity_assertion,identity assertions>>* whose `signer_payload.sig_type` is `cawg.x509.cose`.
 The failure code `cawg.identity.credential_revoked` defined in xref:_status_codes[xrefstyle=full] is also issued by this procedure.
 
+As described in xref:_status_codes[xrefstyle=full], the failure codes below describe the *<<_identity_assertion,identity assertion>>* only and do not, on their own, make the _<<C2PA Manifest>>_ invalid.
+
 [width="100%",cols="4,4,10",options="header"]
 |=======================
 | Value

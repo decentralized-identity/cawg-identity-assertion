@@ -3,6 +3,10 @@
 
 _This section is non-normative._
 
+*30 November 2026*
+
+* Clarified that failure codes defined in this specification describe the identity assertion only and do not, on their own, make the C2PA Manifest invalid.
+
 *20 November 2026*
 
 * Extended the lifetime of the interim trust model for X.509 certificates to 31 December 2027.
