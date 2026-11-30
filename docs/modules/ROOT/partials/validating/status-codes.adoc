@@ -3,7 +3,8 @@
 The set of standard success and failure codes for *<<_identity_assertion,identity assertion>>* validations are defined below.
 These follow the format defined by the section titled link:++https://spec.c2pa.org/specifications/specifications/2.4/specs/C2PA_Specification.html#_returning_validation_results++[Section 15.2, Returning validation results,”] of the C2PA technical specification.
 
-The `url` field for a status code MUST always be the label of the *<<_identity_assertion,identity assertion>>.*
+The `url` field for a status code MUST be a JUMBF URI reference to the *<<_identity_assertion,identity assertion>>,* as described in link:++https://spec.c2pa.org/specifications/specifications/2.4/specs/C2PA_Specification.html#_returning_validation_results++[Section 15.2, “Returning validation results,”] of the C2PA technical specification.
+This reference identifies both the _<<C2PA Manifest>>_ that contains the *<<_identity_assertion,identity assertion>>* and the assertion's label (for example, `self#jumbf=/c2pa/urn:c2pa:…/c2pa.assertions/cawg.identity__1`), so status codes stay unambiguous when validation results for more than one _<<C2PA Manifest>>_ are reported together.
 It is omitted from the tables below.
 
 ==== Success codes

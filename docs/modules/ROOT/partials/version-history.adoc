@@ -3,6 +3,10 @@
 
 _This section is non-normative._
 
+*30 November 2026*
+
+* Changed the `url` field of identity assertion status codes from the assertion's label to a JUMBF URI reference, consistent with the C2PA technical specification.
+
 *20 November 2026*
 
 * Extended the lifetime of the interim trust model for X.509 certificates to 31 December 2027.
