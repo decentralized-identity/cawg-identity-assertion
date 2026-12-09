@@ -12,6 +12,7 @@ content:
     - v1.1-final
     - "1.2"
     - v1.3
+    - v1.4
     start_path: docs
 
 ui:

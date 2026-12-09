@@ -12,3 +12,7 @@ _This section is non-normative._
 *20 November 2026*
 
 * Extended the lifetime of the interim trust model for X.509 certificates to 31 December 2027.
+
+*09 December 2026*
+
+* Ratified by DIF Steering Committee.
