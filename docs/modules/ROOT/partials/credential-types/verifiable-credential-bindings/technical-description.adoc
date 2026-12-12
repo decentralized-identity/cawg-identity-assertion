@@ -1,80 +1,52 @@
 ==== Verifiable credential binding technical description
 
-A _<<_credential_holder,credential holder>>_ will produce specific data structures enlcosed in a _<<_w3c_verifiable_credential,W3C verifiable credentials>>_ to bind identity attestation cliams to the _<<C2PA asset>>._
-This credential, once signed by the _<<_credential_holder,credential holder's>>_ private key, is the `signature` value for the *<<_identity_assertion,identity assertion>>.*
+The COSE object securing the outermost VC or VP is the `signature` value of the *<<_identity_assertion,identity assertion>>.*
 The signature value is further described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full].
 
 The `signer_payload.sig_type` value for such an assertion MUST be `cawg.verifiable_credential_binding`.
 
-:note-caption: To Do
-NOTE: We may need to rework the trust model to better capture the scenarios of verifiable credential binding.
+The outermost document MUST be either a standalone verifiable credential (VC) or a verifiable presentation (VP) enclosing one or more VCs. This profile uses the W3C https://www.w3.org/TR/vc-data-model-2.0/[Verifiable Credentials Data Model 2.0]. Legacy identity claims aggregation credentials follow their own profile.
 
-:note-caption: Note
-
-The trust model in this scenario is as described in xref:_named_actor_without_signature_authority[xrefstyle=full].
-
-:note-caption: To Do
-NOTE: I've introduced a new term - the "outermost credential" - to capture the requirements of an isolated VC as well as a VP, but without imposing those requirements on VCs enveloped by a VP.
-
-:note-caption: Note
-
-A *verifiable credential binding* consists of exactly one _<<_outermost_credential,outermost credential>>_, which may take the form of either a verifiable credential or a verifiable presentation envoloping one or more verifiable credentials.
-
-Each verifiable credential and verifiable presentation in a *verifiable credential binding* MUST meet all requirements described in the W3C Verifiable credentials data model (either https://www.w3.org/TR/vc-data-model/[version 1.1] or https://www.w3.org/TR/vc-data-model-2.0/[version 2.0]) as well as the additional requirements as stated in the remainder of this section.
+In a standalone VC, the issuer signs the asset binding and the credential claims. In a VP, the holder signs the asset binding, and each issuer signs its own enclosed VC. Enclosure alone does not convey issuer approval of the holder's asset binding.
 
 [#vc-property-context]
 ===== Context
 
-The `@context` property MUST be present on each verifiable credential and verfiable presentation and MUST contain either the entry `https://www.w3.org/2018/credentials/v1` _or_ `https://www.w3.org/ns/credentials/v2`, depending on which version of the W3C verifiable credentials data model is being used.
-
-Additionally, the `@context` property of the _<<_outermost_credential,outermost credential>>_ MUST contain the entry `https://cawg.io/identity/1.2/vcb/context/`
-
-:note-caption: To Do
-NOTE: The abbreviation "vcb" is proposed for use in links to mean a "verifiable credential binding".
-
-:note-caption: Note
+Every VC and VP MUST use the VCDM 2.0 base context. The outermost document and any enclosed VC using CAWG terms defined by this section MUST also include `https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld`.
 
 [#vc-property-type]
 ===== Type
 
-The `type` property MUST be present on each verifiable credential and verfiable presentation and MUST contain at least the following entries depending on the type of credential:
+The `type` property MUST be present on each verifiable credential and verifiable presentation and MUST contain at least the following entries depending on the type of credential:
 
 A verifiable presentation's `type` property MUST contain the two entries:
 
-* `VerifiableCredential`
+* `VerifiablePresentation`
 * `C2PABindingPresentation`
 
 A verifiable credential's `type` property MUST contain the entry `VerifiableCredential`.
-If that verifiable credential contains a `termsOfUse` property of `type` `C2PAAssetBinding`, then the credential's `type` property MUST also contain the entry `C2PABindingCredential`.
+A VC MUST include `C2PABindingCredential` in its `type` if and only if it contains a `C2PAAssetBinding` entry.
 If that verifiable credential contains a verified entity type described in the list xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full], then the credential's `type` property MUST also contain the entry `CAWGVerifiedIdentities`.
 
 [#vc-property-issuer]
 ===== Issuer
-
-:note-caption: To Do
-NOTE: This link annotation can lead to problems. It's already changed from 4.5 to 4.7 in the spec, so we should ideally avoid numbering.
-In this case, it's because the 2.0 link became the main link, but in general, we should not expect a guarantee as to the consistency of section numbering.
-
-:note-caption: Note
 
 The `issuer` property MUST be present in each verifiable credential and MUST follow the format as specified in link:++https://www.w3.org/TR/vc-data-model/#issuer++[Section 4.5, “Issuer,”] of the Verifiable credentials data model.
 
 [#vp-property-holder]
 ===== Holder
 
-The `holder` property MUST be present in any verifiable presentation, it MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#verifiable-presentations++[Verifiable Presentation section] of the Verifiable credentials data model, and it MUST match each `credentialSubject.id` field of each verifiable credential enveloped by that verifiable presentation.
+The `holder` property MUST be present in any verifiable presentation, it MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#verifiable-presentations++[Verifiable Presentation section] of the Verifiable credentials data model, and it MUST match each `credentialSubject.id` field of each verifiable credential enveloped by that verifiable presentation. Compare DID strings exactly, extracting the `id` when the holder is represented as an object.
 
 [#vp-property-verifiablecredential]
 ===== Verifiable Credentials
 
-The `verifiableCredential` property MUST be present in any verifiable presentation, it MUST be a non-empty array, and each entry in the array MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
+The `verifiableCredential` property MUST be present in any verifiable presentation, it MUST be a non-empty array, and each entry MUST be an `EnvelopedVerifiableCredential` with a `data:application/vc+cose;base64url,` identifier encoding a signed VC. Each entry MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
 
 [#vc-property-validFrom]
 ===== Validity
 
-If using https://www.w3.org/TR/vc-data-model/[Verifiable credentials data model, version 1.1], the `issuanceDate` field MUST exist in each verifiable credential and it MUST express the date and time when the credential becomes valid, as specified in link:++https://www.w3.org/TR/vc-data-model/#issuance-date++[Section 4.6, “Issuance date,”] of the Verifiable credentials data model.
-
-If using https://www.w3.org/TR/vc-data-model-2.0/[Verifiable credentials data model, version 2.0], the `validFrom` field MUST exist in each verifiable credential and it MUST express the date and time when the credential becomes valid, as specified in link:++https://www.w3.org/TR/vc-data-model-2.0/#validity-period++[Section 4.8, “Validity period,”] of the Verifiable credentials data model.
+Each VC MUST include `validFrom`. If it includes `validUntil`, that value MUST be later than `validFrom`. Both values MUST conform to the VCDM 2.0 validity period syntax.
 
 [#vc-property-id]
 ===== Credential subject ID
@@ -83,18 +55,8 @@ Each object in the `credentialSubject` field may contain an `id` property which,
 
 IMPORTANT: Due to the requirement in this section that any verifiable presentation enclosing a verifiable credential contain a `holder` property matching each `credentialSubject.id` field of each verifiable credential it encloses, it is only possible to enclose multiple credential subjects within the verifiable presentation when all such credential subjects share the same `id` value.
 
-:note-caption: To Do
-NOTE: This callout above is a good place to mention the purpose of delegation, which can be used to bind credential subjects of different `id`s to a common assertion.
-
-:note-caption: Note
-
 [#vc-credentialsubject-verifiedidentity-type]
-====== Verified identity type
-
-:note-caption: To Do
-NOTE: I'd like to still support this structure of verified identities (though flattened into the credential subject), but also not to require credential subject information in this format.
-
-:note-caption: Note
+====== Verified identity entries
 
 The `credentialSubject` property MUST be either a single object or a non-empty array of such objects.
 
@@ -111,13 +73,13 @@ IMPORTANT: Verifiable credentials without the entry `CAWGVerifiedIdentities` in 
         "type": "cawg.document_verification",
         "provider": {
         "id": "https://example-id-verifier.com",
-        "name": "Example ID Verifier",
+        "name": "Example ID Verifier"
         },
         "verifiedAt": "2024-07-26T22:30:15Z"
     },
     {
         "type": "cawg.web_site",
-        "uri": "named-actor-site.example",
+        "uri": "https://named-actor-site.example",
         "verifiedAt": "2024-09-25T22:13:35Z"
     },
     {
@@ -152,10 +114,8 @@ IMPORTANT: Verifiable credentials without the entry `CAWGVerifiedIdentities` in 
 ]
 ----
 
-[#vc-credentialsubject-verifiedidentity-type2]
+[#vc-credentialsubject-verification-type]
 ====== Verified identity type
-
-IMPORTANT: Resolve duplicate section ID.
 
 The `credentialSubject.type` property MUST be present and MUST be a non-empty string that defines the type of verification that was performed by the _<<_identity_provider,identity provider>>._
 This specification defines the following values which _<<_identity_assertion_consumer,identity assertion consumers>>_ SHOULD be prepared to accept:

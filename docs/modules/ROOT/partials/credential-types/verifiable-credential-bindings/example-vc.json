@@ -1,15 +1,16 @@
 {
   "@context": [
     "https://www.w3.org/ns/credentials/v2",
-    "https://cawg.io/identity/1.1/vcb/context/"
+    "https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld"
   ],
   "type": [
     "VerifiableCredential",
-    "C2PABindingCredential"
+    "C2PABindingCredential",
+    "CAWGVerifiedIdentities"
   ],
   "issuer": "did:web:connected-identities.identity.adobe.com",
-  "validFrom": "2024-05-27T11:40:40Z",
-  "credentialSubject": [ 
+  "validFrom": "2024-07-27T00:00:00Z",
+  "credentialSubject": [
     {
       "id": "did:key:z6MkhArBTt4bTaBjhWJZhy5oPdmXeK6rwuAb3fZtc5nhs8KQ",
       "name": "First-Name Last-Name",
@@ -69,12 +70,8 @@
         "hash": "Yzag4o5jO4xPyfANVtw7ETlbFSWZNfeM78qbSi8Abkk="
       }
     ],
-    "role": ["cawg.creator"]
-  },
-  "credentialSchema": [
-    {
-      "id": "https://cawg.io/identity/1.1/vcb/schema/vc2.0/",
-      "type": "JSONSchema"
-    }
-  ]  
+    "role": [
+      "cawg.creator"
+    ]
+  }
 }

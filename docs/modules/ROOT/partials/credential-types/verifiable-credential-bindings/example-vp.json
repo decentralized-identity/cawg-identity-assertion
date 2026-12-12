@@ -1,18 +1,20 @@
 {
   "@context": [
     "https://www.w3.org/ns/credentials/v2",
-    "https://cawg.io/identity/1.1/vcb/context/"
+    "https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld"
   ],
   "type": [
     "VerifiablePresentation",
     "C2PABindingPresentation"
   ],
   "holder": "did:key:z6MkhArBTt4bTaBjhWJZhy5oPdmXeK6rwuAb3fZtc5nhs8KQ",
-  "verifiableCredential": [{
-    "@context": "https://www.w3.org/ns/credentials/v2",
-    "type": "EnvelopedVerifiableCredential",
-    "id": "data:application/vc+sd-jwt,eyJraWQiOiJFeEhrQk1XOWZtYmt2VjI...jaGVsb3JEZWdyZWUiXQ~"
-  }],
+  "verifiableCredential": [
+    {
+      "@context": "https://www.w3.org/ns/credentials/v2",
+      "type": "EnvelopedVerifiableCredential",
+      "id": "data:application/vc+cose;base64url,BASE64URL_ENCODED_COSE_SIGN1"
+    }
+  ],
   "termsOfUse": {
     "type": "C2PAAssetBinding",
     "referenced_assertions": [
@@ -29,12 +31,8 @@
         "hash": "Yzag4o5jO4xPyfANVtw7ETlbFSWZNfeM78qbSi8Abkk="
       }
     ],
-    "role": ["cawg.creator"]
-  },
-  "credentialSchema": [
-    {
-      "id": "https://cawg.io/identity/1.1/vcb/schema/vc2.0/",
-      "type": "JSONSchema"
-    }
-  ]  
+    "role": [
+      "cawg.creator"
+    ]
+  }
 }

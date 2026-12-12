@@ -1,0 +1,37 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "C2PAAssetBinding": "https://cawg.io/identity/1.3-draft+vc-vp/#C2PAAssetBinding",
+    "C2PABindingCredential": "https://cawg.io/identity/1.3-draft+vc-vp/#C2PABindingCredential",
+    "C2PABindingPresentation": "https://cawg.io/identity/1.3-draft+vc-vp/#C2PABindingPresentation",
+    "CAWGVerifiedIdentities": "https://cawg.io/identity/1.3-draft+vc-vp/#CAWGVerifiedIdentities",
+    "referencedAssertions": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#referencedAssertions",
+      "@container": "@list"
+    },
+    "role": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#role",
+      "@container": "@list"
+    },
+    "url": "https://cawg.io/identity/1.3-draft+vc-vp/#url",
+    "alg": "https://cawg.io/identity/1.3-draft+vc-vp/#alg",
+    "hash": "https://cawg.io/identity/1.3-draft+vc-vp/#hash",
+    "username": "https://cawg.io/identity/1.3-draft+vc-vp/#username",
+    "uri": "https://cawg.io/identity/1.3-draft+vc-vp/#uri",
+    "address": "https://cawg.io/identity/1.3-draft+vc-vp/#address",
+    "provider": "https://cawg.io/identity/1.3-draft+vc-vp/#provider",
+    "verifiedAt": "https://cawg.io/identity/1.3-draft+vc-vp/#verifiedAt",
+    "verificationMethod": "https://cawg.io/identity/1.3-draft+vc-vp/#verificationMethod",
+    "cawg.document_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.document_verification",
+    "cawg.affiliation": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.affiliation",
+    "cawg.social_media": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.social_media",
+    "cawg.crypto_wallet": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.crypto_wallet",
+    "cawg.email": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.email",
+    "cawg.web_site": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.web_site",
+    "cawg.dns_record": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.dns_record",
+    "cawg.federated_login": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.federated_login",
+    "cawg.uri_file_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.uri_file_verification",
+    "cawg.uri_meta_tag_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#cawg.uri_meta_tag_verification",
+    "method": "https://cawg.io/identity/1.3-draft+vc-vp/#method"
+  }
+}
