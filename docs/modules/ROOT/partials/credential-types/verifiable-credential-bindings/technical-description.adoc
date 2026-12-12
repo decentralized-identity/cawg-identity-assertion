@@ -265,79 +265,26 @@ The `credentialSubject.provider.name` property is the name of the _<<_identity_p
 
 ===== Binding to C2PA asset
 
-:note-caption: To Do
-NOTE: This will obviously need to change to be placed in the `termsOfUse` with `C2PAAssetBinding` type.
-There's already a translation process being defined in the serialization here. We should be able to go further:
-- Using the type (e.g. `C2PABindingCredential` or `C2PABindingPresentation`) to signal the appropriate sig_type
-- Translating snake_case to camelCase in an appropriate and predefined way
-- Allowing for delegatedTo to exist & be interpreted
-
-:note-caption: Note
-
-The `termsOfUse` property MUST be present on the _<<_outermost_credential,outermost credential>>_ and it MAY be present on the verifiable credentials envoloped within the _<<_outermost_credential,outermost credential>>_.
-
-Any property within the `termsOfUse` object of a verifiable credential envoloped within the _<<_outermost_credential,outermost credential>>_ MUST meet the following requirements:
-
-* If the value of the property is an array, then each entry in the array MUST either be present in the matching property name within the _<<_outermost_credential,outermost credential>>_ or be present in each enveloped verifiable credential.
-* If the value of the property is not an array, then that value MUST either be present in the matching property name within the _<<_outermost_credential,outermost credential>>_ or be present in each enveloped verifiable credential.
+The outermost document MUST contain exactly one `termsOfUse` entry whose type is `C2PAAssetBinding`. An enclosed VC MAY contain one such entry. A validator MUST accept either an object or an array of objects for `termsOfUse`, and MUST ignore entries of other types when evaluating the asset binding.
 
 [#binding-termsofuse-type]
 ====== Credential binding type
 
-The `termsOfUse.type` property of the _<<_outermost_credential,outermost credential>>_ MUST be `C2PAAssetBinding`. 
-
-Each credential envoloped within the _<<_outermost_credential,outermost credential>>_ that also contains a `termsOfUse` with a `termsOfUse.type` property of `C2PAAssetBinding` MAY be used to create consistency with the `signer_payload` as described below, subject to the following procedures for data aggregation.
+An asset binding consists of the type `C2PAAssetBinding` and the properties defined by the payload construction below. Duplicate binding entries and properties outside that mapping MUST cause validation to fail.
 
 [#binding-termsofuse-dataaggregation]
-====== Credential binding data aggregation
+====== Enclosed credential bindings
 
-When multiple `termsOfUse` properties with `termsOfUse.type` of `C2PAAssetBinding` are present, consider the data from the _<<_outermost_credential,outermost credential>>_ as the first object, and itemize the data from each of the enclosed credentials as the subsequent objects in the order in which they appear.
+For every enclosed VC that contains an asset binding, each field in that binding MUST also appear in the outermost binding. An array field MAY contain a subset of the outermost array, with entries in the same order. Any other field MUST have the same value as its outermost counterpart. An enclosed VC's binding MUST contain `referencedAssertions`, including the same hard-binding reference as the outermost binding. Duplicate assertion references are prohibited. A validator MUST report `cawg.vcb.binding.mismatch` for violations of these requirements.
 
-The following steps SHALL be performed on each property present in any of the `termsOfUse` objects to construct the aggregated `termsOfUse` object:
-
-* If the property name is `termsOfUse.type`, discard the property from the aggregated data.
-* If the property is of array type, begin with the entries from the first object in which it is present, and append entries from subsequent objects, in order, that do not already appear in the aggregated data.
-* In for all other properties, begin with the value from the first object in which it is present, and ensure that all values with that property are identical. The error code `cawg.vcb.binding.mismatch` SHALL be used to report conflicting values under the same property name.
+The outermost binding supplies the complete set of statements covered by the outer signature. Only the specific binding statements present in an enclosed VC are attributable to that VC's issuer.
 
 [#binding-termsofuse-payloadconstruction]
 ====== Credential binding payload construction
 
-The data object obtained by following the steps from the `termsOfUse` data aggregation MUST match the JSON serialization of the `signer_payload` data structure presented for signature with the following adaptations:
+To produce the expected outermost binding, take the `signer_payload` map and omit `sig_type`. Convert `referenced_assertions` to `referencedAssertions`. Preserve the `url`, `alg`, and `hash` member names within each reference, and encode each CBOR byte string using padded RFC 4648 standard base64. Preserve the array order and the presence or absence of optional properties. This profile supports only `referenced_assertions` and optional `role` in addition to `sig_type`. The expected binding adds `type: C2PAAssetBinding` to the resulting map.
 
-* The `signer_payload.sig_type` property MUST be discarded from the serialization.
-* All CBOR bytestring values in `signer_payload` data structure (for example, `hash` entries in the hashlink data structure) MUST be converted to the corresponding base 64 encoding as specified in link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[Section 4, “Base 64 Encoding,”] of RFC 4648.
-The base 64 encoding MUST NOT use the URL-safe variation of base 64.
-The encoding MUST NOT include line feeds or additional annotations not directly required by the core base 64 specification.
-* The JSON encoding MUST convert property names in the `signer_payload` from snake_case to lowerCamelCase by removing underscores and capitalizing the following ASCII letter. The first character MUST remain lowercase, leading/trailing or repeated underscores MUST be discarded, and non-alphabet characters are preserved.
-
-[#example-termsofuse-section]
-.`termsOfUse` entry for a verifiable credential
-[example]
-====
-[source,json]
-----
-"termsOfUse": {
-  ...
-  "type": "C2PABindingCredential",
-  "referenced_assertions": [
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.hash.data",
-      "hash": "U9Gyz05tmpftkoEYP6XYNsMnUbnS/KcktAg2vv7n1n8="
-    },
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.thumbnail.claim.jpeg",
-      "hash": "G5hfJwYeWTlflxOhmfCO9xDAK52aKQ+YbKNhRZeq92c="
-    },
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.ingredient.v2",
-      "hash": "Yzag4o5jO4xPyfANVtw7ETlbFSWZNfeM78qbSi8Abkk="
-    }
-  ],
-  "role": ["cawg.creator"]
-  ...
-}
-----
-====
+Compare the expected binding with the signed outermost binding as JSON values. Object member order is immaterial. Array order and string values MUST match exactly. A missing member and a member with a null value are distinct. A mismatch MUST produce `cawg.vcb.signer_payload.mismatch`.
 
 ===== Credential status (revocation)
 
@@ -350,38 +297,4 @@ Other mechanisms SHOULD NOT be used because _<<_identity_assertion_consumer,iden
 [#vc-schema]
 ===== Schema
 
-:note-caption: To Do
-NOTE: json-ld to be supplied separately and this section to then be updated. We'll want to cover the following situations (not including the possibility of using the CAWGVerifiedIdentities type or not):
-* VC under verifiable credentials data model 1.1
-* VC under verifiable credentials data model 2.0
-* VC under verifiable credentials data model 1.1 when used as an outermost credential
-* VC under verifiable credentials data model 2.0 when used as an outermost credential
-* VP under verifiable credentials data model 1.1
-* VP under verifiable credentials data model 2.0
-
-:note-caption: Note
-
-The requirements for verifiable credential bindings are summarized in a link:https://www.w3.org/TR/vc-json-schema/[verifiable credentials JSON schema] available at:
-
-* `https://cawg.io/identity/1.1/ica/schema/vc1.1/` (when using Verifiable credentials data model 1.1), or
-* `https://cawg.io/identity/1.1/ica/schema/vc2.0/` (when using Verifiable credentials data model 2.0).
-
-The inclusion of the `credentialSchema` property is RECOMMENDED (as shown in the example below) to specify the structure and constraints of the credential’s data.
-
-.Inclusion of credential schema
-[#example-with-schema]
-[example]
-====
-[source,json]
-----
-{
-  ...
-  "credentialSchema": [
-    {
-      "id": "https://cawg.io/identity/1.1/vcb/schema/vc2.0/",
-      "type": "JSONSchema"
-    }
-  ]  
-}
-----
-====
+Validators MUST enforce the structural requirements in this section for the outermost document and each enclosed VC. The ICA schemas do not apply to this signature type. A verifier MAY apply an issuer's `credentialSchema` in addition to the structural requirements of this profile.

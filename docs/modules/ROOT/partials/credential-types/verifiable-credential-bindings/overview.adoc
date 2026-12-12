@@ -25,20 +25,8 @@ This approach supports decentralized attribution while allowing evaluators of *<
 
 ===== Interpreting an identity assertion with a verifiable credential binding
 
-:note-caption: To Do
-NOTE: This isn't exactly true for VCs since there isn't a single "trusted intermediary service."
+A standalone VC's issuer is responsible for the claims and asset binding it signs. In a VP, each issuer is responsible for its own credential claims. The holder is responsible for the outer asset binding and the choice of which credentials to present.
 
-:note-caption: Note
+For example, a studio can present a credential issued by a business registry and sign a reference to a statement that no generative AI was used in the studio's edits. The registry's signature supports the studio's identity. The studio's VP signature binds the studio's statement to the asset.
 
-At some later time, an _<<_identity_assertion_consumer,identity assertion consumer>>_ will interpret this *<<_identity assertion,identity assertion.>>*
-Assuming that the *<<_identity_assertion,identity assertion>>* is deemed valid, the content of the assertion should be interpreted as follows:
-
-[quote,Signed by trusted intermediary service]
-____
-The _<<_named_actor,named actor>>_ described by this credential has presented one or more identity signals to this trusted intermediary service.
-Those claims were verified and deemed valid by this service as of the times indicated in the credential, and the credential was provisioned securely to the _<<_named_actor,named actor>>_.
-
-This credential should only be trusted in the context of the _<<C2PA asset>>_ when paired with an appropriate binding to this _<<C2PA Manifest>>_. However, any such information binding this _<<_named_actor,named actor>>_ to their participation in the creation of the _<<C2PA asset>>_ is self-attested by the _<<_named_actor,named actor>>_ and not verified or directly attested to by this service. 
-____
-
-IMPORTANT: Trust in the intermediary identity verification service is essential to ensure that the asserted identities are accurate and controlled by the _<<_named_actor,named actor>>_. As long as that trust has not been compromized, an _<<_identity_assertion_consumer,identity assertion consumer>>_ is able to rely on self-attested information from that _<<_named_actor,named actor>>_ as being authentically produced by that _<<_named_actor,named actor>>_. This includes trusting the mandatory binding of the credential to the _<<C2PA asset>>_.
+A verifier should carry forward the source of each statement when displaying the evidence. Successful cryptographic validation establishes who signed the statement and whether it was altered.
