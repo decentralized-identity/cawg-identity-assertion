@@ -1,4 +1,4 @@
-==== Validating an identity assertion with an identity claims aggregation credential
+==== Validating an identity assertion with a verifiable credential binding
 
 If the value of `signer_payload.sig_type` is `cawg.verifiable_credential_binding`, the validator SHOULD proceed with validation of the `signature` value as described in the remainder of this section.
 
@@ -230,10 +230,6 @@ If the validator has completed the process without generating any failure codes,
 
 ===== Status codes
 
-:note-caption: To Do
-NOTE: There's a lot of duplication here, and a few new things, so I haven't bothered updating yet. We should think about the right way forward and then consolidate errors as appropriate.
-
-:note-caption: Note
 
 [width="100%",cols="4,4,10",options="header"]
 |=======================
@@ -241,96 +237,106 @@ NOTE: There's a lot of duplication here, and a few new things, so I haven't both
 | Status
 | Definition
 
-|`cawg.ica.credential_valid`
+|`cawg.vcb.credential_valid`
 | Success
-| The identity claims aggregation credential has passed all known validation requirements.
+| The verifiable credential binding passed every required validation check.
 
-|`cawg.ica.invalid_cose_sign1`
+|`cawg.vcb.invalid_cose_sign1`
 | Failure
 | The `signature` value could not be parsed as a valid `COSE_Sign1` data structure.
 
-|`cawg.ica.invalid_alg`
+|`cawg.vcb.invalid_alg`
 | Failure
 | The `alg` header is missing or references an unsupported signature algorithm.
 
-|`cawg.ica.invalid_content_type`
+|`cawg.vcb.invalid_content_type`
 | Failure
 | The `content type` header is missing or incorrect.
 
-|`cawg.ica.invalid_verifiable_credential`
+|`cawg.vcb.invalid_verifiable_credential`
 | Failure
 | The payload of the `COSE_Sign1` data structure is not valid as a Verifiable credential.
 
-|`cawg.ica.invalid_issuer`
+|`cawg.vcb.invalid_issuer`
 | Failure
 | The `issuer` field in the Verifiable credential is not a DID (<<W3C decentralized identifier>>).
 
-|`cawg.ica.did_unsupported_method`
+|`cawg.vcb.did_unsupported_method`
 | Failure
 | The `issuer` DID uses a DID method that is not supported by the validator.
 
-|`cawg.ica.did_unavailable`
+|`cawg.vcb.did_unavailable`
 | Failure
 | The validator was unable to resolve the DID to its DID document.
 
-|`cawg.ica.invalid_did_document`
+|`cawg.vcb.invalid_did_document`
 | Failure
 | The DID document could not be parsed or did not contain usable public key material.
 
-|`cawg.ica.untrusted_issuer`
+|`cawg.vcb.untrusted_issuer`
 | Failure
 | The DID is issued from an untrusted source.
 
-|`cawg.ica.signature_mismatch`
+|`cawg.vcb.signature_mismatch`
 | Failure
 | The signature is not valid for the verifiable credential and the credential issuer’s public key.
 
-|`cawg.ica.time_stamp.validated`
+|`cawg.vcb.time_stamp.validated`
 | Success
 | The `COSE_Sign1` data structure contained a valid RFC 3161 timestamp.
 
-|`cawg.ica.time_stamp.invalid`
+|`cawg.vcb.time_stamp.invalid`
 | Failure
 | The `COSE_Sign1` data structure contained an invalid RFC 3161 timestamp.
 
-|`cawg.ica.valid_from.missing`
+|`cawg.vcb.valid_from.missing`
 | Failure
 | The Verifiable credential did not contain an `issuanceDate` or `validFrom` field.
 
-|`cawg.ica.valid_from.invalid`
+|`cawg.vcb.valid_from.invalid`
 | Failure
 | The Verifiable credential’s `issuanceDate` or `validFrom` date is invalid.
 
-|`cawg.ica.valid_until.invalid`
+|`cawg.vcb.valid_until.invalid`
 | Failure
 | The Verifiable credential’s `expirationDate` or `validUntil` date is invalid.
 
-|`cawg.ica.revocation.unsupported`
+|`cawg.vcb.revocation.unsupported`
 | Failure
 | The Verifiable credential’s `credentialStatus` field uses an unsupported revocation method.
 
-|`cawg.ica.revocation.unavailable`
+|`cawg.vcb.revocation.unavailable`
 | Failure
 | The Verifiable credential’s revocation status could not be verified (e.g. due to network connection issues).
 
-|`cawg.ica.credential.not_revoked`
+|`cawg.vcb.credential.not_revoked`
 | Success
 | The Verifiable credential was verified as not revoked.
 
-|`cawg.ica.credential.revoked`
+|`cawg.vcb.credential.revoked`
 | Failure
 | The Verifiable credential was found to be revoked.
 
-|`cawg.ica.signer_payload.mismatch`
+|`cawg.vcb.signer_payload.mismatch`
 | Failure
-| The `c2paAsset` field in the Verifiable credential does not match the `signer_payload` value in the identity assertion.
+| The signed outermost binding differs from the binding derived from `signer_payload`.
 
-|`cawg.ica.verified_identities.missing`
+|`cawg.vcb.verified_identities.missing`
 | Failure
 | The `verifiedIdentities` field in the Verifiable credential is missing.
 
-|`cawg.ica.verified_identities.invalid`
+|`cawg.vcb.verified_identities.invalid`
 | Failure
 | One or more of the entries in `verifiedIdentities` is invalid.
+
+
+|`cawg.vcb.invalid_holder`
+| Failure
+| The VP holder identifier is missing or is not a DID.
+
+
+|`cawg.vcb.binding.mismatch`
+| Failure
+| An enclosed asset binding is inconsistent with the outermost binding.
 
 |=======================
