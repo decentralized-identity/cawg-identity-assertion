@@ -49,7 +49,9 @@ The `holder` property MUST be present in any verifiable presentation, it MUST fo
 [#vp-property-verifiablecredential]
 ===== Verifiable Credentials
 
-The `verifiableCredential` property MUST be present in any verifiable presentation, it MUST be a non-empty array, and each entry MUST be an `EnvelopedVerifiableCredential` whose `id` is a link:https://datatracker.ietf.org/doc/html/rfc2397[RFC 2397] data URL beginning with `data:application/vc+cose;base64,` followed by the standard base64 encoding (link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[RFC 4648, Section 4]) of a signed `COSE_Sign1` structure securing a VC. Each entry MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
+The `verifiableCredential` property MUST be a non-empty array in every verifiable presentation. Each entry MUST be an `EnvelopedVerifiableCredential`. Producers MUST encode its `id` as a link:https://datatracker.ietf.org/doc/html/rfc2397[RFC 2397] data URL beginning with `data:application/vc+cose;base64,`, followed by the standard base64 encoding (link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[RFC 4648, Section 4]) of a signed `COSE_Sign1` structure securing a VC.
+For compatibility, validators MUST also accept the prefix `data:application/vc+cose;base64url,` followed by the base64url encoding of the same bytes (link:++https://datatracker.ietf.org/doc/html/rfc4648#section-5++[RFC 4648, Section 5]).
+Each entry MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
 
 [#vc-property-validFrom]
 ===== Validity

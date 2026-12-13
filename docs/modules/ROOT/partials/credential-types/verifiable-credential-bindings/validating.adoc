@@ -51,7 +51,7 @@ The validator MUST parse the attached COSE payload as a UTF-8 JSON object and re
 
 ====== Parse the enveloped verifiable credentials
 
-For a VP, the validator MUST decode each enclosed `application/vc+cose` data URL as specified by the W3C JOSE and COSE Recommendation. The validator MUST accept the `;base64,` encoding required by xref:vp-property-verifiablecredential[xrefstyle=full] and SHOULD also accept `;base64url,`, which appears in some examples in that Recommendation. It MUST then then apply the COSE and payload checks to each resulting VC. The enclosed payload MUST be a VC with protected content type `application/vc`. A VP MUST NOT contain another VP. A missing or malformed envelope MUST produce `cawg.vcb.invalid_verifiable_credential`.
+For a VP, the validator MUST accept both envelope encodings specified in xref:vp-property-verifiablecredential[xrefstyle=full], decode each enclosed credential using the encoding indicated by its prefix, and apply the same COSE and payload checks to the resulting bytes. The enclosed payload MUST be a VC with protected content type `application/vc`. A VP MUST NOT contain another VP. A missing or malformed envelope MUST produce `cawg.vcb.invalid_verifiable_credential`.
 
 ====== Obtain any credential holder's and issuer’s public keys
 
@@ -64,9 +64,10 @@ The validator SHALL resolve the DID document as described in link:++https://www.
 If the DID uses a DID method that is unsupported by the validator, the validator MUST issue the failure code `cawg.vcb.did_unsupported_method` but MAY continue validation.
 If the DID can not be resolved, the validator MUST issue the failure code `cawg.vcb.did_unavailable` but MAY continue validation.
 
-The validator MUST use the verification method identified by the `kid` protected header of the relevant `COSE_Sign1` structure. If the DID in that DID URL differs from the issuer (for a VC) or holder (for a VP), the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation. The verification method MUST be present in and authorized by the resolved DID document. For a VC issuer, the verification method MUST be authorized for `assertionMethod`. For a VP holder, it MUST be authorized for `authentication`. The validator MUST apply the holder-to-subject comparison to every enclosed VC and issue `cawg.vcb.holder_subject_mismatch` if any subject identifier is missing or differs from the holder DID.
+The validator MUST use the verification method identified by the `kid` protected header of the relevant `COSE_Sign1` structure. If the DID in that DID URL differs from the issuer (for a VC) or holder (for a VP), the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation. The verification method MUST be present in and authorized by the resolved DID document. For a VC issuer, the verification method MUST be authorized for `assertionMethod`. For a VP holder, it MUST be authorized for `authentication`. If the resolved DID document does not identify the method named by `kid` or does not authorize it for the required purpose, the validator MUST issue the failure code `cawg.vcb.invalid_kid`. For example, a VC signed with a key authorized only for `authentication` fails this check even when the COSE signature verifies.
+The validator MUST apply the holder-to-subject comparison to every enclosed VC and issue `cawg.vcb.holder_subject_mismatch` if any subject identifier is missing or differs from the holder DID.
 This verification method SHALL contain public key material corresponding to the stated identity.
-If the DID document cannot be parsed or the public key material cannot be located, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
+If the DID document cannot be parsed or the identified method lacks usable public key material, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
 
 The validator SHALL verify that the `type` code for this public key is on the supported list of DID verification methods as described in xref:vcb-did-verification-methods[xrefstyle=full].
 If the type is not supported, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
@@ -173,7 +174,7 @@ The validator MUST complete every required check for the outermost document and 
 
 |`cawg.vcb.invalid_kid`
 | Failure
-| The `kid` protected header is missing, is not a byte string containing the UTF-8 encoding of a DID URL, or names a DID other than the credential issuer or presentation holder.
+| The `kid` protected header is missing, is not a byte string containing the UTF-8 encoding of a DID URL, names a DID other than the credential issuer or presentation holder, or identifies a method absent from the resolved DID document or unauthorized for the required purpose.
 
 |`cawg.vcb.invalid_content_type`
 | Failure
