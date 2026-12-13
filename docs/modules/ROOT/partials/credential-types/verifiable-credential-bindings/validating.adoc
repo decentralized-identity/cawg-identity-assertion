@@ -18,13 +18,14 @@ IMPORTANT: As of this writing, the Creator Assertions Working Group has not prov
 The raw content of the `signature` value is expected to be a `COSE_Sign1` data structure as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full].
 The validator SHALL follow the steps outlined in the following subsections in the order presented.
 
+[#vcb-parse-cose-sign1]
 ====== Parse the `COSE_Sign1` structure
 
 The validator SHALL parse the full `signature` value as a single tagged `COSE_Sign1` object with an attached payload and no trailing bytes as described in link:++https://www.rfc-editor.org/rfc/rfc9052.html#name-signing-with-one-signer++[Section 4.2, “Signing with one signer,”] of RFC 9052.
 If parsing fails, the validator MUST stop validation at this point and issue the failure code `cawg.vcb.invalid_cose_sign1`.
 
 The validator SHALL inspect the `COSE_Sign1` protected header `alg` to determine the cryptographic algorithm used to issue the signature.
-The `alg` value MUST be one of the following algorithm labels (corresponding to the values supported by the C2PA technical specification as of this writing):
+The `alg` value MUST identify one of the signature algorithms permitted by xref:_verifiable_credential_proof_mechanism[xrefstyle=full]. At the time of writing, those are the following algorithm labels:
 
 * -7 (ECDSA w/SHA-256)
 * -35 (ECDSA w/ SHA-384)
@@ -38,6 +39,8 @@ NOTE: Only the Ed25519 instance of EdDSA is supported.
 
 If the `alg` header contains any other value or is not present, the validator MUST issue the failure code `cawg.vcb.invalid_alg` but MAY continue validation.
 
+The validator SHALL inspect the `COSE_Sign1` protected header `kid`. If it is not present or is not a DID URL, the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation.
+
 The validator SHALL inspect the `COSE_Sign1` protected header `content type` to determine the content type of the enclosed credential.
 The `content type` header MUST be one of the exact values `application/vc` or `application/vp`.
 If it is not, the validator MUST issue the failure code `cawg.vcb.invalid_content_type` but MAY continue validation.
@@ -48,7 +51,7 @@ The validator MUST parse the attached COSE payload as a UTF-8 JSON object and re
 
 ====== Parse the enveloped verifiable credentials
 
-For a VP, the validator MUST decode each enclosed `application/vc+cose` data URL as specified by the W3C JOSE and COSE Recommendation, then apply the COSE and payload checks to each resulting VC. The enclosed payload MUST be a VC with protected content type `application/vc`. A VP MUST NOT contain another VP. A missing or malformed envelope MUST produce `cawg.vcb.invalid_verifiable_credential`.
+For a VP, the validator MUST decode each enclosed `application/vc+cose` data URL as specified by the W3C JOSE and COSE Recommendation. The validator MUST accept the `;base64,` encoding required by xref:vp-property-verifiablecredential[xrefstyle=full] and SHOULD also accept `;base64url,`, which appears in some examples in that Recommendation. It MUST then then apply the COSE and payload checks to each resulting VC. The enclosed payload MUST be a VC with protected content type `application/vc`. A VP MUST NOT contain another VP. A missing or malformed envelope MUST produce `cawg.vcb.invalid_verifiable_credential`.
 
 ====== Obtain any credential holder's and issuer’s public keys
 
@@ -61,11 +64,11 @@ The validator SHALL resolve the DID document as described in link:++https://www.
 If the DID uses a DID method that is unsupported by the validator, the validator MUST issue the failure code `cawg.vcb.did_unsupported_method` but MAY continue validation.
 If the DID can not be resolved, the validator MUST issue the failure code `cawg.vcb.did_unavailable` but MAY continue validation.
 
-The validator MUST use the verification method selected by the proof and authorized by the resolved DID document. For a VC issuer, the verification method MUST be authorized for `assertionMethod`. For a VP holder, it MUST be authorized for `authentication`. The validator MUST apply the holder-to-subject comparison to every enclosed VC and issue `cawg.vcb.holder_subject_mismatch` if any subject identifier is missing or differs from the holder DID.
+The validator MUST use the verification method identified by the `kid` protected header of the relevant `COSE_Sign1` structure. If the DID in that DID URL differs from the issuer (for a VC) or holder (for a VP), the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation. The verification method MUST be present in and authorized by the resolved DID document. For a VC issuer, the verification method MUST be authorized for `assertionMethod`. For a VP holder, it MUST be authorized for `authentication`. The validator MUST apply the holder-to-subject comparison to every enclosed VC and issue `cawg.vcb.holder_subject_mismatch` if any subject identifier is missing or differs from the holder DID.
 This verification method SHALL contain public key material corresponding to the stated identity.
 If the DID document cannot be parsed or the public key material cannot be located, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
 
-The validator SHALL verify that the `type` code for this public key is on the supported list of DID verification methods as described in xref:_did_verification_methods[xrefstyle=full].
+The validator SHALL verify that the `type` code for this public key is on the supported list of DID verification methods as described in xref:vcb-did-verification-methods[xrefstyle=full].
 If the type is not supported, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
 
 The validator SHALL verify that each issuer’s DID is present or can be traced to its preconfigured list of trustable entities.
@@ -86,7 +89,7 @@ If the validation is not successful, the validator MUST issue the status code `c
 It MAY continue validation, but MUST NOT use the time stamp in any further validation calculation.
 
 IMPORTANT: C2PA “version 1” time stamps are not supported when used in *<<_identity_assertion,identity assertions>>.*
-A validator MUST reject a `sigTst` unprotected header with `cawg.vcb.time_stamp.invalid`.
+If a `sigTst` unprotected header is present, the validator MUST issue the failure code `cawg.vcb.time_stamp.invalid` and MUST NOT use that time stamp in any further validation calculation.
 
 ====== Verify each credential’s validity range
 
@@ -131,12 +134,13 @@ NOTE: This specification recommends that issuers and validators support the `Bit
 
 ====== Verify document structure
 
-The validator MUST enforce the structural rules in xref:vc-schema[xrefstyle=full]. A violation MUST produce `cawg.vcb.invalid_verifiable_credential`, unless a more specific failure code applies.
+The validator MUST enforce the structural rules in xref:vc-schema[xrefstyle=full]. Violations of the asset binding rules MUST produce the codes given in xref:vcb-binding-to-c2pa-asset[xrefstyle=full], violations of the holder and subject identifier rules MUST produce `cawg.vcb.holder_subject_mismatch`, and violations of the verified identity rules MUST produce the codes given in xref:vcb-verify-verified-identities[xrefstyle=full]. Any other violation, including a `type` property that does not meet xref:vc-property-type[xrefstyle=full], MUST produce `cawg.vcb.invalid_verifiable_credential`.
 
 ===== Verify binding to C2PA asset
 
-The validator MUST apply xref:binding-termsofuse-dataaggregation[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full]. The base identity assertion checks on `signer_payload.referenced_assertions`, including the required hard binding and hash verification, also apply to this signature type.
+The validator MUST apply xref:binding-termsofuse-enclosed[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full]. The base identity assertion checks on `signer_payload.referenced_assertions`, including the required hard binding and hash verification, also apply to this signature type.
 
+[#vcb-verify-verified-identities]
 ===== Verify verified identities
 
 For each VC of type `CAWGVerifiedIdentities`, inspect every subject in `credentialSubject`, treating a single subject object as one subject. An absent or empty subject or a missing or empty `verifiedIdentities` array MUST produce `cawg.vcb.verified_identities.missing`. A malformed array or a verification that violates the requirements in xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full] MUST produce `cawg.vcb.verified_identities.invalid`. Validation MAY continue after either failure.
@@ -148,7 +152,6 @@ The validator MAY annotate each verification according to its own trust policy. 
 The validator MUST complete every required check for the outermost document and every enclosed credential. If all required checks pass and no failure codes were generated, it MUST issue the success code `cawg.vcb.credential_valid` for this assertion.
 
 ===== Status codes
-
 
 [width="100%",cols="4,4,10",options="header"]
 |=======================
@@ -167,6 +170,10 @@ The validator MUST complete every required check for the outermost document and 
 |`cawg.vcb.invalid_alg`
 | Failure
 | The `alg` header is missing or references an unsupported signature algorithm.
+
+|`cawg.vcb.invalid_kid`
+| Failure
+| The `kid` protected header is missing, is not a DID URL, or names a DID other than the credential issuer or presentation holder.
 
 |`cawg.vcb.invalid_content_type`
 | Failure
@@ -198,7 +205,7 @@ The validator MUST complete every required check for the outermost document and 
 
 |`cawg.vcb.signature_mismatch`
 | Failure
-| The signature is not valid for the verifiable credential and the credential issuer’s public key.
+| A `COSE_Sign1` signature is not valid for its payload and the public key of the credential issuer or presentation holder.
 
 |`cawg.vcb.time_stamp.validated`
 | Success
@@ -210,15 +217,15 @@ The validator MUST complete every required check for the outermost document and 
 
 |`cawg.vcb.valid_from.missing`
 | Failure
-| The Verifiable credential did not contain an `issuanceDate` or `validFrom` field.
+| The verifiable credential did not contain a `validFrom` field.
 
 |`cawg.vcb.valid_from.invalid`
 | Failure
-| The Verifiable credential’s `issuanceDate` or `validFrom` date is invalid.
+| The verifiable credential’s `validFrom` date could not be parsed or is later than a comparison time.
 
 |`cawg.vcb.valid_until.invalid`
 | Failure
-| The Verifiable credential’s `expirationDate` or `validUntil` date is invalid.
+| The verifiable credential’s `validUntil` date could not be parsed or is at or before its `validFrom` date or a comparison time.
 
 |`cawg.vcb.revocation.unsupported`
 | Failure
@@ -247,7 +254,6 @@ The validator MUST complete every required check for the outermost document and 
 |`cawg.vcb.verified_identities.invalid`
 | Failure
 | One or more of the entries in `verifiedIdentities` is invalid.
-
 
 |`cawg.vcb.invalid_holder`
 | Failure

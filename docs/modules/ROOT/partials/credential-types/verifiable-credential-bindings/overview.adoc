@@ -7,14 +7,14 @@ When used in conjunction with an *<<_identity_assertion,identity assertion,>>* t
 
 A Verifiable Credential represents a statement made by an issuer about a subject.
 In the context of an *<<_identity_assertion,identity assertion,>>* such credentials may attest to attributes relevant to authorship or contribution, such as roles, affiliations, professional recognition, or the use of a particular name or pseudonym.
-These credentials are controlled by the _<<named_actor,named actor>>_ and may be selectively presented as supporting evidence when making an *<<_identity_assertion,identity assertion.>>*
+These credentials are controlled by the _<<_named_actor,named actor>>_ and may be selectively presented as supporting evidence when making an *<<_identity_assertion,identity assertion.>>*
 
 When a Decentralized Identifier (DID) is included in a Verifiable Credential, it provides a stable identifier for a _<<_named_actor,named actor>>_ that is not inherently bound to a specific platform or account.
 While the cryptographic material and associated services linked to a DID may change over time, the identifier itself can remain consistent.
 This property supports durable attribution and verifiable credit for creative works across platforms and over long periods of time.
 
 Unlike _<<_identity_claims_aggregation,identity claims aggregation>>_ credentials, which combine multiple claims into a single issued artifact, Verifiable Credentials are presented directly by the _<<_named_actor,named actor.>>_
-This presentation model affords the _<<named_actor,named actor>>_ with the flexibility to select which credentials to disclose, and in what context, when asserting identity in relation to a work.
+This presentation model affords the _<<_named_actor,named actor>>_ with the flexibility to select which credentials to disclose, and in what context, when asserting identity in relation to a work.
 Multiple independent issuers may provide credentials about the same _<<_named_actor,named actor,>>_ enabling an *<<_identity_assertion,identity assertion>>* to be supported by attestations from diverse sources without requiring prior coordination among issuers.
 
 Credential ecosystems such as those developed by the https://www.firstperson.network[First Person Project] illustrate how first-person, holder-mediated credentials can support self-authored identity in open creative systems.
@@ -29,4 +29,4 @@ A standalone VC's issuer is responsible for the claims and asset binding it sign
 
 For example, a studio can present a credential issued by a business registry and sign a reference to a statement that no generative AI was used in the studio's edits. The registry's signature supports the studio's identity. The studio's VP signature binds the studio's statement to the asset.
 
-A verifier should carry forward the source of each statement when displaying the evidence. Successful cryptographic validation establishes who signed the statement and whether it was altered.
+When displaying the evidence, it is helpful for a verifier to carry forward the source of each statement. Successful cryptographic validation establishes who signed the statement and whether it was altered.
