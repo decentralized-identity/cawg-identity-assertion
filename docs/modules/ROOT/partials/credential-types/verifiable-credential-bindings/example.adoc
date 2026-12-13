@@ -1,6 +1,6 @@
 ==== Verifiable credential binding examples
 
-An example of *<<_verifiable_credential_binding,verifiable credential binding>>* using a verifiable credential as the _<<_outermost_credential,outermost credential>>_ is given below:
+An example of *<<_verifiable_credential_binding,verifiable credential binding>>* using a verifiable credential as the _<<vcb-outermost-document,outermost document>>_ is given below:
 
 .Verifiable credential binding with VC
 [#example-vcb-vc]
@@ -12,7 +12,7 @@ include::example-vc.json[]
 ----
 ====
 
-Another structure that could be used to represent nearly identical credential data is shown in this example below of *<<_verifiable_credential_binding,verifiable credential binding>>* using a verifiable presentation as the _<<_outermost_credential,outermost credential>>_:
+The example below shows a VP payload before COSE signing. Replace the placeholder in its data URL with the base64-encoded bytes of an issuer-signed `COSE_Sign1` structure. The payloads shown here are illustrative and contain sample asset hashes.
 
 .Verifiable credential binding with VP
 [#example-vcb-vp]

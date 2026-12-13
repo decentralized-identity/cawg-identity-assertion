@@ -46,7 +46,7 @@ No mitigation for the attacks described in this section should result in prefere
 Implementers are encouraged to apply one or more of the following approaches to mitigate this potential attack:
 
 * Credential issuers are encouraged to verify proposed names carefully to avoid malicious use of names.
-Intermediate authorities (_<<_trust list,trust lists>>,_ intermediate CAs, etc.) are encouraged to require such verification as part of their governance terms.
+Intermediate authorities (_<<_trust_list,trust lists>>,_ intermediate CAs, etc.) are encouraged to require such verification as part of their governance terms.
 * Software tools that support _<<_identity_assertion_consumer,identity assertion consumers>>_ are encouraged to maintain a list of trust anchors that have well-established governance terms designed to avoid the inclusion of inadvertently or maliciously misleading identity credentials and to reference those roots of trust in their user experience.
 * Software tools that support _<<_identity_assertion_consumer,identity assertion consumers>>_ are encouraged to maintain lists of known _<<_named_actor,named actors>>_ via unique identifiers available with each credential type rather than the human-readable display names.
 * Software tools that support _<<_identity_assertion_consumer,identity assertion consumers>>_ are encouraged to make visible the evaluation of an identity assertion as trusted, well-formed, or invalid.
@@ -95,25 +95,25 @@ An attacker could attempt to alter the content of an *<<_identity_assertion,iden
 A compliant _<<_identity_assertion_consumer,identity assertion consumer>>_ should validate the `signature` field of the *<<_identity_assertion,identity assertion>>.*
 If the content of `signer_payload` has been altered, the signature should not match and the _<<_identity_assertion_consumer,identity assertion consumer>>_ should fail validation in that case.
 
-The signature from the _<<_claim_generator,claim generator>>_ provides an additional level of tamper evidence.
+The signature from the _<<_c2pa_claim_generator,claim generator>>_ provides an additional level of tamper evidence.
 In the event an attacker substitutes a new *<<_identity_assertion,identity assertion>>* which contains a new signature that is valid, the hash reference from the _<<_c2pa_claim,C2PA claim>>_ should still mismatch.
 A compliant _<<_c2pa_manifest_consumer,C2PA Manifest Consumer>>_ should fail validation in that case.
 When validation of a _<<_c2pa_manifest,C2PA Manifest>>_ has failed, a compliant _<<_identity_assertion_consumer,identity assertion consumer>>_ should not attempt to interpret the content of any *<<_identity_assertion,identity assertion>>* in that _<<_c2pa_manifest,C2PA Manifest>>._
 
 ==== Re-signing by an adversarial claim generator
 
-An attacker could take a valid _<<_c2pa_asset,C2PA asset>>_ and create a new _<<C2PA Manifest>>_ with a new signature from a new _<<_claim_generator,claim generator>>_ that alters the context that was anticipated by the original _<<_credential_holder,credential holder>>_ when signing the *<<_identity_assertion,identity assertion>>.*
+An attacker could take a valid _<<_c2pa_asset,C2PA asset>>_ and create a new _<<C2PA Manifest>>_ with a new signature from a new _<<_c2pa_claim_generator,claim generator>>_ that alters the context that was anticipated by the original _<<_credential_holder,credential holder>>_ when signing the *<<_identity_assertion,identity assertion>>.*
 
 [#new-context-adversarial-claim-generator]
 .New context introduced by adversarial claim generator
 [example]
 ====
-This diagram builds upon xref:trust-signal-scope-one-ia[xrefstyle=full], to show how an adversarial _<<_claim_generator,claim generator>>_ could alter the context for the *<<_identity_assertion,identity assertion>>.*
+This diagram builds upon xref:trust-signal-scope-one-ia[xrefstyle=full], to show how an adversarial _<<_c2pa_claim_generator,claim generator>>_ could alter the context for the *<<_identity_assertion,identity assertion>>.*
 
 .Re-contextualization attack
 image::adversarial-claim-generator/adversarial-trust-bubbles.drawio.svg[Adversarial claim generator example,width=520,height=400,align="center"]
 
-In this example, the attacker has used a new _<<_claim_generator,claim generator’s>>_ signature to re-contextualize the original _<<_c2pa_asset,C2PA asset>>_ without the original _<<_credential_holder,credential holder’s>>_ knowledge.
+In this example, the attacker has used a new _<<_c2pa_claim_generator,claim generator’s>>_ signature to re-contextualize the original _<<_c2pa_asset,C2PA asset>>_ without the original _<<_credential_holder,credential holder’s>>_ knowledge.
 
 [IMPORTANT]
 .Scope of attack surface
@@ -122,7 +122,7 @@ In this scenario, the attacker _could:_
 
 * Remove any _<<_c2pa_assertion,C2PA assertions>>_ not referenced in the *<<_identity_assertion,identity assertion>>* (A3 in this example).
 * Introduce new _<<_c2pa_assertion,C2PA assertions>>_ (A4 and A5 in this example).
-* Substitute a new _<<_claim_generator,claim generator>>_ that is unknown to the _<<_credential_holder,credential holder>>._
+* Substitute a new _<<_c2pa_claim_generator,claim generator>>_ that is unknown to the _<<_credential_holder,credential holder>>._
 
 The attacker could not:
 

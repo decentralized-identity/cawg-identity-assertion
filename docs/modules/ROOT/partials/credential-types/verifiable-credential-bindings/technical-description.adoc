@@ -1,163 +1,122 @@
 ==== Verifiable credential binding technical description
 
-A _<<_credential_holder,credential holder>>_ will produce specific data structures enlcosed in a _<<_w3c_verifiable_credential,W3C verifiable credentials>>_ to bind identity attestation cliams to the _<<C2PA asset>>._
-This credential, once signed by the _<<_credential_holder,credential holder's>>_ private key, is the `signature` value for the *<<_identity_assertion,identity assertion>>.*
+The COSE object securing the outermost VC or VP is the `signature` value of the *<<_identity_assertion,identity assertion>>.*
 The signature value is further described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full].
 
 The `signer_payload.sig_type` value for such an assertion MUST be `cawg.verifiable_credential_binding`.
 
-:note-caption: To Do
-NOTE: We may need to rework the trust model to better capture the scenarios of verifiable credential binding.
+[#vcb-outermost-document]
+The *outermost document* is the verifiable credential or verifiable presentation carried as the payload of the `COSE_Sign1` structure in the `signature` field.
+The outermost document MUST be either a standalone verifiable credential (VC) or a verifiable presentation (VP) enclosing one or more VCs. This profile uses the W3C https://www.w3.org/TR/vc-data-model-2.0/[Verifiable Credentials Data Model 2.0]. Legacy identity claims aggregation credentials follow their own profile.
 
-:note-caption: Note
-
-The trust model in this scenario is as described in xref:_named_actor_without_signature_authority[xrefstyle=full].
-
-:note-caption: To Do
-NOTE: I've introduced a new term - the "outermost credential" - to capture the requirements of an isolated VC as well as a VP, but without imposing those requirements on VCs enveloped by a VP.
-
-:note-caption: Note
-
-A *verifiable credential binding* consists of exactly one _<<_outermost_credential,outermost credential>>_, which may take the form of either a verifiable credential or a verifiable presentation envoloping one or more verifiable credentials.
-
-Each verifiable credential and verifiable presentation in a *verifiable credential binding* MUST meet all requirements described in the W3C Verifiable credentials data model (either https://www.w3.org/TR/vc-data-model/[version 1.1] or https://www.w3.org/TR/vc-data-model-2.0/[version 2.0]) as well as the additional requirements as stated in the remainder of this section.
+In a standalone VC, the issuer signs the asset binding and the credential claims. In a VP, the holder signs the asset binding, and each issuer signs its own enclosed VC. Enclosure alone does not convey issuer approval of the holder's asset binding.
 
 [#vc-property-context]
 ===== Context
 
-The `@context` property MUST be present on each verifiable credential and verfiable presentation and MUST contain either the entry `https://www.w3.org/2018/credentials/v1` _or_ `https://www.w3.org/ns/credentials/v2`, depending on which version of the W3C verifiable credentials data model is being used.
+Every VC and VP MUST use the VCDM 2.0 base context `https://www.w3.org/ns/credentials/v2` as the first entry of its `@context` array.
 
-Additionally, the `@context` property of the _<<_outermost_credential,outermost credential>>_ MUST contain the entry `https://cawg.io/identity/1.2/vcb/context/`
+A *CAWG document* is the outermost document, or an enclosed VC whose `type` contains `C2PABindingCredential` or `CAWGVerifiedIdentities`. The `@context` property of a CAWG document MUST be exactly the following array of two strings, in this order:
 
-:note-caption: To Do
-NOTE: The abbreviation "vcb" is proposed for use in links to mean a "verifiable credential binding".
+[source,json]
+----
+[
+  "https://www.w3.org/ns/credentials/v2",
+  "https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld"
+]
+----
 
-:note-caption: Note
+A member named `@context` MUST NOT appear anywhere else within a CAWG document, with one exception: each `EnvelopedVerifiableCredential` entry in a verifiable presentation's `verifiableCredential` array MUST have an `@context` member whose value is exactly the string `https://www.w3.org/ns/credentials/v2`. A CAWG document therefore cannot contain embedded or scoped context definitions. Properties not defined by either context remain permitted and are interpreted using the issuer-dependent vocabulary of the VCDM 2.0 base context.
+
+Because the context is fixed, a validator can check it by comparing strings and is not required to perform JSON-LD processing. A validator that does perform JSON-LD processing MUST use a locally stored copy of each context document and MUST NOT dereference a context URL during validation.
+
+An enclosed VC that is not a CAWG document is interpreted under its issuer's own contexts, subject only to the VCDM 2.0 base context requirement above.
+
+NOTE: The context URL above identifies the draft context. It will be replaced with the URL of the released context when this version of the specification is published.
+
+The terms defined by the context are described in xref:vcb-jsonld-vocabulary[xrefstyle=full].
 
 [#vc-property-type]
 ===== Type
 
-The `type` property MUST be present on each verifiable credential and verfiable presentation and MUST contain at least the following entries depending on the type of credential:
+The `type` property MUST be present on each verifiable credential and verifiable presentation and MUST contain at least the following entries depending on the type of credential:
 
 A verifiable presentation's `type` property MUST contain the two entries:
 
-* `VerifiableCredential`
+* `VerifiablePresentation`
 * `C2PABindingPresentation`
 
 A verifiable credential's `type` property MUST contain the entry `VerifiableCredential`.
-If that verifiable credential contains a `termsOfUse` property of `type` `C2PAAssetBinding`, then the credential's `type` property MUST also contain the entry `C2PABindingCredential`.
-If that verifiable credential contains a verified entity type described in the list xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full], then the credential's `type` property MUST also contain the entry `CAWGVerifiedIdentities`.
+A VC MUST include `C2PABindingCredential` in its `type` if and only if it contains a `C2PAAssetBinding` entry.
+If any credential subject contains the CAWG `verifiedIdentities` property, then the credential's `type` property MUST also contain the entry `CAWGVerifiedIdentities`.
 
 [#vc-property-issuer]
 ===== Issuer
-
-:note-caption: To Do
-NOTE: This link annotation can lead to problems. It's already changed from 4.5 to 4.7 in the spec, so we should ideally avoid numbering.
-In this case, it's because the 2.0 link became the main link, but in general, we should not expect a guarantee as to the consistency of section numbering.
-
-:note-caption: Note
 
 The `issuer` property MUST be present in each verifiable credential and MUST follow the format as specified in link:++https://www.w3.org/TR/vc-data-model/#issuer++[Section 4.5, “Issuer,”] of the Verifiable credentials data model.
 
 [#vp-property-holder]
 ===== Holder
 
-The `holder` property MUST be present in any verifiable presentation, it MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#verifiable-presentations++[Verifiable Presentation section] of the Verifiable credentials data model, and it MUST match each `credentialSubject.id` field of each verifiable credential enveloped by that verifiable presentation.
+The `holder` property MUST be present in any verifiable presentation, it MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#verifiable-presentations++[Verifiable Presentation section] of the Verifiable credentials data model, and it MUST match each `credentialSubject.id` field of each verifiable credential enveloped by that verifiable presentation. Compare DID strings exactly, extracting the `id` when the holder is represented as an object.
 
 [#vp-property-verifiablecredential]
 ===== Verifiable Credentials
 
-The `verifiableCredential` property MUST be present in any verifiable presentation, it MUST be a non-empty array, and each entry in the array MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
+The `verifiableCredential` property MUST be a non-empty array in every verifiable presentation. Each entry MUST be an `EnvelopedVerifiableCredential`. Producers MUST encode its `id` as a link:https://datatracker.ietf.org/doc/html/rfc2397[RFC 2397] data URL beginning with `data:application/vc+cose;base64,`, followed by the standard base64 encoding (link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[RFC 4648, Section 4]) of a signed `COSE_Sign1` structure securing a VC.
+For compatibility, validators MUST also accept the prefix `data:application/vc+cose;base64url,` followed by the base64url encoding of the same bytes (link:++https://datatracker.ietf.org/doc/html/rfc4648#section-5++[RFC 4648, Section 5]).
+Each entry MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#enveloped-verifiable-credentials++[Enveloped Verifiable Credentials] of the Verifiable credentials data model.
 
 [#vc-property-validFrom]
 ===== Validity
 
-If using https://www.w3.org/TR/vc-data-model/[Verifiable credentials data model, version 1.1], the `issuanceDate` field MUST exist in each verifiable credential and it MUST express the date and time when the credential becomes valid, as specified in link:++https://www.w3.org/TR/vc-data-model/#issuance-date++[Section 4.6, “Issuance date,”] of the Verifiable credentials data model.
-
-If using https://www.w3.org/TR/vc-data-model-2.0/[Verifiable credentials data model, version 2.0], the `validFrom` field MUST exist in each verifiable credential and it MUST express the date and time when the credential becomes valid, as specified in link:++https://www.w3.org/TR/vc-data-model-2.0/#validity-period++[Section 4.8, “Validity period,”] of the Verifiable credentials data model.
+Each VC MUST include `validFrom`. If it includes `validUntil`, that value MUST be later than `validFrom`. Both values MUST conform to the VCDM 2.0 validity period syntax.
 
 [#vc-property-id]
 ===== Credential subject ID
 
-Each object in the `credentialSubject` field may contain an `id` property which, if present, MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#identifiers++[Identifiers section] of the Verifiable credentials data model.
+Each object in the `credentialSubject` field MAY contain an `id` property; it MUST contain one when the verifiable credential is enveloped by a verifiable presentation. If present, the `id` property MUST follow the format as specified in the link:++https://www.w3.org/TR/vc-data-model/#identifiers++[Identifiers section] of the Verifiable credentials data model.
 
 IMPORTANT: Due to the requirement in this section that any verifiable presentation enclosing a verifiable credential contain a `holder` property matching each `credentialSubject.id` field of each verifiable credential it encloses, it is only possible to enclose multiple credential subjects within the verifiable presentation when all such credential subjects share the same `id` value.
 
-:note-caption: To Do
-NOTE: This callout above is a good place to mention the purpose of delegation, which can be used to bind credential subjects of different `id`s to a common assertion.
-
-:note-caption: Note
-
 [#vc-credentialsubject-verifiedidentity-type]
-====== Verified identity type
-
-:note-caption: To Do
-NOTE: I'd like to still support this structure of verified identities (though flattened into the credential subject), but also not to require credential subject information in this format.
-
-:note-caption: Note
+====== Verified identity entries
 
 The `credentialSubject` property MUST be either a single object or a non-empty array of such objects.
 
-If a verifiable credential includes the entry `CAWGVerifiedIdentities` in its `type` property, then every entry in the `credentialSubject` property MUST meet all of the requirements in the remainder of this subsection. 
+In a VC of type `CAWGVerifiedIdentities`, each subject MUST contain a non-empty `verifiedIdentities` array. Each element MUST be an object describing one verification and MUST satisfy the verified identity requirements below. An element MUST NOT contain an `id` or `@id` member, so each verification remains a separate, unnamed object. The subject's `id` identifies the actor. The verification's provider and date belong to that verification.
 
-IMPORTANT: Verifiable credentials without the entry `CAWGVerifiedIdentities` in their `type` property can still be included in a *verifiable credential binding*, and do not need to meet the requirements of this subsection relating to the `CAWGVerifiedIdentities` type.
-
-.Example:
+.Example credential subject
 [source,json]
 ----
-"credentialSubject": [
+{
+  "id": "did:key:z6MkhArBTt4bTaBjhWJZhy5oPdmXeK6rwuAb3fZtc5nhs8KQ",
+  "verifiedIdentities": [
     {
-        "name": "First-Name Last-Name",
-        "type": "cawg.document_verification",
-        "provider": {
+      "name": "First-Name Last-Name",
+      "type": "cawg.document_verification",
+      "provider": {
         "id": "https://example-id-verifier.com",
-        "name": "Example ID Verifier",
-        },
-        "verifiedAt": "2024-07-26T22:30:15Z"
+        "name": "Example ID Verifier"
+      },
+      "verifiedAt": "2024-07-26T22:30:15Z"
     },
     {
-        "type": "cawg.web_site",
-        "uri": "named-actor-site.example",
-        "verifiedAt": "2024-09-25T22:13:35Z"
-    },
-    {
-        "type": "cawg.affiliation",
-        "provider": {
+      "type": "cawg.affiliation",
+      "provider": {
         "id": "https://example-affiliated-organization.com",
-        "name": "Example Affiliated Organization",
-        },
-        "verifiedAt": "2024-07-26T22:29:57Z"
-    },
-    {
-        "type": "cawg.social_media",
-        "name": "Silly Cats 929",
-        "username": "username",
-        "uri": "https://example-social-network.com/username",
-        "provider": {
-        "id": "https://example-social-network.com",
-        "name": "Example Social Network"
-        },
-        "verifiedAt": "2024-05-27T08:40:39.569856Z"
-    },
-    {
-        "type": "cawg.crypto_wallet",
-        "address": "fa64ef445f994138bdeb9baac6ce1e16",
-        "uri": "https://example-crypto-wallet.com/fa64ef445f994138bdeb9baac6ce1e16",
-        "provider": {
-        "id": "https://example-crypto-wallet.com",
-        "name": "Example Crypto Wallet"
-        },
-        "verifiedAt": "2024-05-27T08:40:39.569856Z"
+        "name": "Example Affiliated Organization"
+      },
+      "verifiedAt": "2024-07-26T22:29:57Z"
     }
-]
+  ]
+}
 ----
 
-[#vc-credentialsubject-verifiedidentity-type2]
+[#vc-credentialsubject-verification-type]
 ====== Verified identity type
 
-IMPORTANT: Resolve duplicate section ID.
-
-The `credentialSubject.type` property MUST be present and MUST be a non-empty string that defines the type of verification that was performed by the _<<_identity_provider,identity provider>>._
+The `verifiedIdentities[].type` property MUST be present and MUST be a non-empty string that defines the type of verification that was performed by the _<<_identity_provider,identity provider>>._
 This specification defines the following values which _<<_identity_assertion_consumer,identity assertion consumers>>_ SHOULD be prepared to accept:
 
 [width="100%",cols="4,10",options="header"]
@@ -183,49 +142,49 @@ This could be a professional organization or an employment relationship.
 
 |=======================
 
-Other string values MAY be used in `credentialSubject.type`, subject to restrictions described in xref:_labels[xrefstyle=full].
+Other string values MAY be used in `verifiedIdentities[].type`, subject to restrictions described in xref:_labels[xrefstyle=full].
 
 [#vc-credentialsubject-verifiedidentity-name]
 ====== Display name
 
-The `credentialSubject.name` property MAY be present.
+The `verifiedIdentities[].name` property MAY be present.
 If present, it MUST NOT be empty and must be a string defining the _<<_named_actor,named actor’s>>_ name as understood by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.document_verification`, the `credentialSubject.name` property MUST be present and MUST exactly match the name found on the identity documents.
+If the `type` of this verified identity is `cawg.document_verification`, the `verifiedIdentities[].name` property MUST be present and MUST exactly match the name found on the identity documents.
 
 [#vc-credentialsubject-verifiedidentity-username]
 ====== User name
 
-The `credentialSubject.username` property MAY be present.
+The `verifiedIdentities[].username` property MAY be present.
 If present, it MUST be a non-empty text string representing the _<<_named_actor,named actor’s>>_ user name as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.social_media`, the `credentialSubject.username` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
+If the `type` of this verified identity is `cawg.social_media`, the `verifiedIdentities[].username` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
 
 [#vc-credentialsubject-verifiedidentity-address]
 ====== Address
 
-The `credentialSubject.address` property MAY be present.
+The `verifiedIdentities[].address` property MAY be present.
 If present, it MUST be a non-empty text string representing the _<<_named_actor,named actor’s>>_ cryptographic address as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.crypto_wallet`, the `credentialSubject.address` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
+If the `type` of this verified identity is `cawg.crypto_wallet`, the `verifiedIdentities[].address` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
 
 [#vc-credentialsubject-verifiedidentity-uri]
 ====== URI
 
-The `credentialSubject.uri` property MAY be present.
+The `verifiedIdentities[].uri` property MAY be present.
 If present, it must be a valid URI which is the primary point of contact for the _<<_named_actor,named actor>>_ as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.web_site`, the `credentialSubject.uri` property MUST be present and must be the primary web URI for the _<<_named_actor,named actor’s>>_ web site as validated by the _<<_identity_claims_aggregator,identity claims aggregator>>._
+If the `type` of this verified identity is `cawg.web_site`, the `verifiedIdentities[].uri` property MUST be present and must be the primary web URI for the _<<_named_actor,named actor’s>>_ web site as validated by the _<<_identity_claims_aggregator,identity claims aggregator>>._
 
-If the `type` of this verified identity is `cawg.social_media`, it is RECOMMENDED that the `credentialSubject.uri` be the primary web URI for the _<<_named_actor,named actor’s>>_ social media account.
+If the `type` of this verified identity is `cawg.social_media`, it is RECOMMENDED that the `verifiedIdentities[].uri` be the primary web URI for the _<<_named_actor,named actor’s>>_ social media account.
 
-IMPORTANT: The presence of the `credentialSubject.uri` property SHOULD NOT be construed as a representation that the entirety of content available at any future time at that URI is attested to by the _<<_named_actor,named actor>>,_ but rather that there was a demonstrable relationship between the _<<_named_actor,named actor>>_ and the URI at the stated time of verification.
+IMPORTANT: The presence of the `verifiedIdentities[].uri` property SHOULD NOT be construed as a representation that the entirety of content available at any future time at that URI is attested to by the _<<_named_actor,named actor>>,_ but rather that there was a demonstrable relationship between the _<<_named_actor,named actor>>_ and the URI at the stated time of verification.
 (See xref:vc-credentialsubject-verifiedidentity-verifiedat[].)
 
 [#vc-credentialsubject-verifiedidentity-method]
 ====== Identity verification method
 
-The `credentialSubject.method` property is OPTIONAL.
+The `verifiedIdentities[].method` property is OPTIONAL.
 If present, it MUST be a non-empty string that defines the method by which the _<<_identity_assertion_generator,identity assertion generator>>_ contacted the _<<_identity_provider,identity provider>>_ to obtain the verification.
 This specification defines the following values which _<<_identity_assertion_consumer,identity assertion consumers>>_ SHOULD be prepared to accept:
 
@@ -271,14 +230,14 @@ The _<<_identity_claims_aggregator,identity claims aggregator>>_ received and re
 
 |=======================
 
-Other string values MAY be used in `credentialSubject.method`, subject to restrictions described in xref:_labels[xrefstyle=full].
+Other string values MAY be used in `verifiedIdentities[].method`, subject to restrictions described in xref:_labels[xrefstyle=full].
 
 The examples provided here are non-normative, but are intended to demonstrate the kind of procedures described by each method type.
 
 [#vc-credentialsubject-verifiedidentity-verifiedat]
 ====== Identity verification date
 
-The `credentialSubject.verifiedAt` MUST be present and MUST be a valid date-time as specified by link:https://datatracker.ietf.org/doc/html/rfc3339[RFC 3339].
+The `verifiedIdentities[].verifiedAt` MUST be present and MUST be a valid date-time as specified by link:https://datatracker.ietf.org/doc/html/rfc3339[RFC 3339].
 It represents the earlier of the following:
 
 * The date and time when the relationship between the _<<_named_actor,named actor>>_ and the _<<_identity_provider,identity provider>>_ was verified by the _<<_identity_assertion_generator,identity assertion generator>>._
@@ -287,97 +246,51 @@ It represents the earlier of the following:
 [#vc-credentialsubject-verifiedidentity-provider]
 ====== Identity provider details
 
-The `credentialSubject.provider` property MUST be an object and MUST be present.
+The `verifiedIdentities[].provider` property MUST be an object and MUST be present.
 It contains details about the _<<_identity_provider,identity provider>>_ and the identity verification process.
 This specification mentions at least two properties that MAY be used to represent the _<<_named_actor,named actor’s>>_ verification details: `id` and `name`.
 
 [#vc-credentialsubject-verifiedidentity-provider-id]
 Identity provider ID::
-The `credentialSubject.provider.id` SHOULD be present.
+The `verifiedIdentities[].provider.id` SHOULD be present.
 If present, it MUST be a valid URI that contains information about the _<<_identity_provider,identity provider>>._
 This SHOULD NOT be confused with any information about the _<<_named_actor,named actor>>_ itself.
 It is RECOMMENDED that this resolve to a xref:_w3c_decentralized_identifier_document[xrefstyle=full] if one is available.
 
 [#vc-credentialsubject-verifiedidentity-provider-name]
 Identity provider name::
-The `credentialSubject.provider.name` MUST be present and MUST be a _<<_natural_language_string,natural language string>>._
-The `credentialSubject.provider.name` property is the name of the _<<_identity_provider,identity provider>>._
+The `verifiedIdentities[].provider.name` MUST be present and MUST be a _<<_natural_language_string,natural language string>>._
+The `verifiedIdentities[].provider.name` property is the name of the _<<_identity_provider,identity provider>>._
 
+[#vcb-binding-to-c2pa-asset]
 ===== Binding to C2PA asset
 
-:note-caption: To Do
-NOTE: This will obviously need to change to be placed in the `termsOfUse` with `C2PAAssetBinding` type.
-There's already a translation process being defined in the serialization here. We should be able to go further:
-- Using the type (e.g. `C2PABindingCredential` or `C2PABindingPresentation`) to signal the appropriate sig_type
-- Translating snake_case to camelCase in an appropriate and predefined way
-- Allowing for delegatedTo to exist & be interpreted
-
-:note-caption: Note
-
-The `termsOfUse` property MUST be present on the _<<_outermost_credential,outermost credential>>_ and it MAY be present on the verifiable credentials envoloped within the _<<_outermost_credential,outermost credential>>_.
-
-Any property within the `termsOfUse` object of a verifiable credential envoloped within the _<<_outermost_credential,outermost credential>>_ MUST meet the following requirements:
-
-* If the value of the property is an array, then each entry in the array MUST either be present in the matching property name within the _<<_outermost_credential,outermost credential>>_ or be present in each enveloped verifiable credential.
-* If the value of the property is not an array, then that value MUST either be present in the matching property name within the _<<_outermost_credential,outermost credential>>_ or be present in each enveloped verifiable credential.
+The outermost document MUST contain exactly one `termsOfUse` entry whose type is `C2PAAssetBinding`. An enclosed VC MAY contain one such entry. A validator MUST accept either an object or an array of objects for `termsOfUse`, and MUST ignore entries of other types when evaluating the asset binding.
 
 [#binding-termsofuse-type]
 ====== Credential binding type
 
-The `termsOfUse.type` property of the _<<_outermost_credential,outermost credential>>_ MUST be `C2PAAssetBinding`. 
+An asset binding consists of the type `C2PAAssetBinding` and the properties defined by the payload construction below. A document MUST NOT contain more than one `termsOfUse` entry of type `C2PAAssetBinding`, and an asset binding MUST NOT contain properties other than those produced by that mapping. In the outermost document, a validator MUST report a violation with `cawg.vcb.signer_payload.mismatch`. In an enclosed VC, a validator MUST report a violation with `cawg.vcb.binding.mismatch`.
 
-Each credential envoloped within the _<<_outermost_credential,outermost credential>>_ that also contains a `termsOfUse` with a `termsOfUse.type` property of `C2PAAssetBinding` MAY be used to create consistency with the `signer_payload` as described below, subject to the following procedures for data aggregation.
+[#binding-termsofuse-enclosed]
+====== Enclosed credential bindings
 
-[#binding-termsofuse-dataaggregation]
-====== Credential binding data aggregation
+For every enclosed VC that contains an asset binding, each field in that binding MUST also appear in the outermost binding. An array field MAY contain a subset of the outermost array, with entries in the same order. Any other field MUST have the same value as its outermost counterpart. An enclosed VC's binding MUST contain `referencedAssertions`, including the same hard-binding reference as the outermost binding. Duplicate assertion references are prohibited. A validator MUST report `cawg.vcb.binding.mismatch` for violations of these requirements.
 
-When multiple `termsOfUse` properties with `termsOfUse.type` of `C2PAAssetBinding` are present, consider the data from the _<<_outermost_credential,outermost credential>>_ as the first object, and itemize the data from each of the enclosed credentials as the subsequent objects in the order in which they appear.
-
-The following steps SHALL be performed on each property present in any of the `termsOfUse` objects to construct the aggregated `termsOfUse` object:
-
-* If the property name is `termsOfUse.type`, discard the property from the aggregated data.
-* If the property is of array type, begin with the entries from the first object in which it is present, and append entries from subsequent objects, in order, that do not already appear in the aggregated data.
-* In for all other properties, begin with the value from the first object in which it is present, and ensure that all values with that property are identical. The error code `cawg.vcb.binding.mismatch` SHALL be used to report conflicting values under the same property name.
+The outermost binding supplies the complete set of statements covered by the outer signature. Only the specific binding statements present in an enclosed VC are attributable to that VC's issuer.
 
 [#binding-termsofuse-payloadconstruction]
 ====== Credential binding payload construction
 
-The data object obtained by following the steps from the `termsOfUse` data aggregation MUST match the JSON serialization of the `signer_payload` data structure presented for signature with the following adaptations:
+To produce the expected outermost binding, take the `signer_payload` map, omit its top-level `sig_type` member, and transform the remainder as follows:
 
-* The `signer_payload.sig_type` property MUST be discarded from the serialization.
-* All CBOR bytestring values in `signer_payload` data structure (for example, `hash` entries in the hashlink data structure) MUST be converted to the corresponding base 64 encoding as specified in link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[Section 4, “Base 64 Encoding,”] of RFC 4648.
-The base 64 encoding MUST NOT use the URL-safe variation of base 64.
-The encoding MUST NOT include line feeds or additional annotations not directly required by the core base 64 specification.
-* The JSON encoding MUST convert property names in the `signer_payload` from snake_case to lowerCamelCase by removing underscores and capitalizing the following ASCII letter. The first character MUST remain lowercase, leading/trailing or repeated underscores MUST be discarded, and non-alphabet characters are preserved.
+* Convert every map key, at every level of nesting, from snake_case to lowerCamelCase by removing each underscore and capitalizing the ASCII letter that follows it. Keys without underscores, such as `url`, `alg`, and `hash`, are unchanged. For example, `referenced_assertions` becomes `referencedAssertions`, `expected_partial_claim` becomes `expectedPartialClaim`, and `partial_signer_payload` becomes `partialSignerPayload`.
+* Encode each CBOR byte string as padded standard base64 as specified in link:++https://datatracker.ietf.org/doc/html/rfc4648#section-4++[Section 4, “Base 64 Encoding,”] of RFC 4648, without line breaks.
+* Preserve array order and the presence or absence of optional properties.
 
-[#example-termsofuse-section]
-.`termsOfUse` entry for a verifiable credential
-[example]
-====
-[source,json]
-----
-"termsOfUse": {
-  ...
-  "type": "C2PABindingCredential",
-  "referenced_assertions": [
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.hash.data",
-      "hash": "U9Gyz05tmpftkoEYP6XYNsMnUbnS/KcktAg2vv7n1n8="
-    },
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.thumbnail.claim.jpeg",
-      "hash": "G5hfJwYeWTlflxOhmfCO9xDAK52aKQ+YbKNhRZeq92c="
-    },
-    {
-      "url": "self#jumbf=c2pa/urn:uuid:F9168C5E-CEB2-4faa-B6BF-329BF39FA1E4/c2pa.assertions/c2pa.ingredient.v2",
-      "hash": "Yzag4o5jO4xPyfANVtw7ETlbFSWZNfeM78qbSi8Abkk="
-    }
-  ],
-  "role": ["cawg.creator"]
-  ...
-}
-----
-====
+Every member that the base `signer-payload-map` allows (`referenced_assertions`, `role`, `expected_partial_claim`, `expected_claim_generator`, and `expected_countersigners`) is thereby carried into the binding. Nested `sig_type` members within `expected_countersigners[].partial_signer_payload` are kept and become `sigType`. The expected binding adds `type: C2PAAssetBinding` to the resulting map.
+
+Compare the expected binding with the signed outermost binding as JSON values. Object member order is immaterial. Array order and string values MUST match exactly. A missing member and a member with a null value are distinct. A mismatch MUST produce `cawg.vcb.signer_payload.mismatch`.
 
 ===== Credential status (revocation)
 
@@ -390,38 +303,112 @@ Other mechanisms SHOULD NOT be used because _<<_identity_assertion_consumer,iden
 [#vc-schema]
 ===== Schema
 
-:note-caption: To Do
-NOTE: json-ld to be supplied separately and this section to then be updated. We'll want to cover the following situations (not including the possibility of using the CAWGVerifiedIdentities type or not):
-* VC under verifiable credentials data model 1.1
-* VC under verifiable credentials data model 2.0
-* VC under verifiable credentials data model 1.1 when used as an outermost credential
-* VC under verifiable credentials data model 2.0 when used as an outermost credential
-* VP under verifiable credentials data model 1.1
-* VP under verifiable credentials data model 2.0
+Validators MUST enforce the structural requirements in this section for the outermost document and each enclosed VC. The ICA schemas do not apply to this signature type. A verifier MAY apply an issuer's `credentialSchema` in addition to the structural requirements of this profile.
 
-:note-caption: Note
+[#vcb-jsonld-vocabulary]
+===== JSON-LD vocabulary
 
-The requirements for verifiable credential bindings are summarized in a link:https://www.w3.org/TR/vc-json-schema/[verifiable credentials JSON schema] available at:
+The context document published with this specification maps each of the following terms to an IRI formed by appending `#vcb-term-` and the term to the base URL of this specification.
 
-* `https://cawg.io/identity/1.1/ica/schema/vc1.1/` (when using Verifiable credentials data model 1.1), or
-* `https://cawg.io/identity/1.1/ica/schema/vc2.0/` (when using Verifiable credentials data model 2.0).
+[width="100%",cols="4,10",options="header"]
+|=======================
+| Term
+| Description
 
-The inclusion of the `credentialSchema` property is RECOMMENDED (as shown in the example below) to specify the structure and constraints of the credential’s data.
+|[[vcb-term-C2PAAssetBinding]]`C2PAAssetBinding`
+|Type of the `termsOfUse` entry that binds the credential to a C2PA asset.
 
-.Inclusion of credential schema
-[#example-with-schema]
-[example]
-====
-[source,json]
-----
-{
-  ...
-  "credentialSchema": [
-    {
-      "id": "https://cawg.io/identity/1.1/vcb/schema/vc2.0/",
-      "type": "JSONSchema"
-    }
-  ]  
-}
-----
-====
+|[[vcb-term-C2PABindingCredential]]`C2PABindingCredential`
+|Verifiable credential type for a VC that contains a `C2PAAssetBinding` entry.
+
+|[[vcb-term-C2PABindingPresentation]]`C2PABindingPresentation`
+|Verifiable presentation type for a VP used as the outermost document.
+
+|[[vcb-term-CAWGVerifiedIdentities]]`CAWGVerifiedIdentities`
+|Verifiable credential type for a VC whose subjects contain `verifiedIdentities`.
+
+|[[vcb-term-verifiedIdentities]]`verifiedIdentities`
+|Array of verified identity entries in a credential subject. See xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full].
+
+|[[vcb-term-referencedAssertions]]`referencedAssertions`
+|Ordered list of hashed URIs, mapped from `signer_payload.referenced_assertions`.
+
+|[[vcb-term-role]]`role`
+|Ordered list of roles, mapped from `signer_payload.role`.
+
+|[[vcb-term-expectedPartialClaim]]`expectedPartialClaim`
+|Mapped from `signer_payload.expected_partial_claim`.
+
+|[[vcb-term-expectedClaimGenerator]]`expectedClaimGenerator`
+|Mapped from `signer_payload.expected_claim_generator`.
+
+|[[vcb-term-expectedCountersigners]]`expectedCountersigners`
+|Ordered list mapped from `signer_payload.expected_countersigners`.
+
+|[[vcb-term-partialSignerPayload]]`partialSignerPayload`
+|Mapped from `expected_countersigners[].partial_signer_payload`.
+
+|[[vcb-term-expectedCredentials]]`expectedCredentials`
+|Mapped from `expected_countersigners[].expected_credentials`.
+
+|[[vcb-term-sigType]]`sigType`
+|Mapped from a nested `sig_type` within `partialSignerPayload`.
+
+|[[vcb-term-url]]`url`
+|URL of a hashed URI.
+
+|[[vcb-term-alg]]`alg`
+|Hash algorithm identifier.
+
+|[[vcb-term-hash]]`hash`
+|Base64-encoded hash value.
+
+|[[vcb-term-username]]`username`
+|Verified identity user name.
+
+|[[vcb-term-uri]]`uri`
+|Verified identity URI.
+
+|[[vcb-term-address]]`address`
+|Verified identity cryptographic address.
+
+|[[vcb-term-provider]]`provider`
+|Identity provider details for a verified identity.
+
+|[[vcb-term-verifiedAt]]`verifiedAt`
+|Date and time of a verification, typed as `xsd:dateTime`.
+
+|[[vcb-term-method]]`method`
+|Identity verification method.
+
+|[[vcb-term-cawg.document_verification]]`cawg.document_verification`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.affiliation]]`cawg.affiliation`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.social_media]]`cawg.social_media`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.crypto_wallet]]`cawg.crypto_wallet`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.email]]`cawg.email`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.web_site]]`cawg.web_site`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.dns_record]]`cawg.dns_record`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.federated_login]]`cawg.federated_login`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.uri_file_verification]]`cawg.uri_file_verification`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|[[vcb-term-cawg.uri_meta_tag_verification]]`cawg.uri_meta_tag_verification`
+|Verified identity type. See xref:vc-credentialsubject-verification-type[xrefstyle=full].
+
+|=======================

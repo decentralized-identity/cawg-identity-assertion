@@ -1,0 +1,50 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "C2PAAssetBinding": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-C2PAAssetBinding",
+    "C2PABindingCredential": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-C2PABindingCredential",
+    "C2PABindingPresentation": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-C2PABindingPresentation",
+    "CAWGVerifiedIdentities": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-CAWGVerifiedIdentities",
+    "verifiedIdentities": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-verifiedIdentities",
+    "referencedAssertions": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-referencedAssertions",
+      "@container": "@list"
+    },
+    "role": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-role",
+      "@container": "@list"
+    },
+    "expectedPartialClaim": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-expectedPartialClaim",
+    "expectedClaimGenerator": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-expectedClaimGenerator",
+    "expectedCountersigners": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-expectedCountersigners",
+      "@container": "@list"
+    },
+    "partialSignerPayload": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-partialSignerPayload",
+    "expectedCredentials": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-expectedCredentials",
+    "sigType": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-sigType",
+    "url": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-url",
+    "alg": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-alg",
+    "hash": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-hash",
+    "username": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-username",
+    "uri": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-uri",
+    "address": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-address",
+    "provider": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-provider",
+    "verifiedAt": {
+      "@id": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-verifiedAt",
+      "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
+    },
+    "method": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-method",
+    "cawg.document_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.document_verification",
+    "cawg.affiliation": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.affiliation",
+    "cawg.social_media": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.social_media",
+    "cawg.crypto_wallet": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.crypto_wallet",
+    "cawg.email": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.email",
+    "cawg.web_site": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.web_site",
+    "cawg.dns_record": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.dns_record",
+    "cawg.federated_login": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.federated_login",
+    "cawg.uri_file_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.uri_file_verification",
+    "cawg.uri_meta_tag_verification": "https://cawg.io/identity/1.3-draft+vc-vp/#vcb-term-cawg.uri_meta_tag_verification"
+  }
+}

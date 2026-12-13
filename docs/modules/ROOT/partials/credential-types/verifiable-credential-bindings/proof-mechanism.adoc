@@ -1,8 +1,10 @@
 ==== Verifiable credential proof mechanism
 
-The `signature` field of an *<<_identity_assertion,identity assertion>>* using the verifiable credential binding mechanism MUST be secured using a COSE signature as described by the W3C standard _Securing verifiable credentials using JOSE and COSE_ in link:++https://www.w3.org/TR/vc-jose-cose/#securing-vcs-with-cose++[Section 3.3.1, “Securing JSON-LD verifiable credentials with COSE,”] if the _<<_outermost_credential,outermost credential>>_ is a verifiable credential, or in link:++https://www.w3.org/TR/vc-jose-cose/#securing-vps-with-cose++[Section 3.3.2, “Securing JSON-LD verifiable presentations with COSE,”] if the _<<_outermost_credential,outermost credential>>_ is a verifiable presentation.
+The `signature` field of an *<<_identity_assertion,identity assertion>>* using the verifiable credential binding mechanism MUST be secured using a COSE signature as described by the W3C standard _Securing verifiable credentials using JOSE and COSE_ in link:++https://www.w3.org/TR/vc-jose-cose/#securing-vcs-with-cose++[Section 3.3.1, “Securing JSON-LD verifiable credentials with COSE,”] if the _<<vcb-outermost-document,outermost document>>_ is a verifiable credential, or in link:++https://www.w3.org/TR/vc-jose-cose/#securing-vps-with-cose++[Section 3.3.2, “Securing JSON-LD verifiable presentations with COSE,”] if the _<<vcb-outermost-document,outermost document>>_ is a verifiable presentation.
 The `signature` payload MUST begin with the tagged `COSE_Sign1` structure.
 As described in that standard, the unsecured verifiable credential or presentation is the unencoded `COSE_Sign1` payload.
+
+The protected header of each `COSE_Sign1` structure, including the structure securing each enveloped verifiable credential, MUST contain a `kid` (label 4). As required by link:++https://www.rfc-editor.org/rfc/rfc9052.html#section-3.1++[Section 3.1, “Common COSE header parameters,”] of RFC 9052, its value is a byte string; that byte string MUST be the UTF-8 encoding of a DID URL, with no byte order mark or terminating null. For a verifiable credential, the DID in that DID URL MUST equal the credential's `issuer` (or `issuer.id`). For a verifiable presentation, it MUST equal the presentation's `holder` (or `holder.id`). The DID URL MUST identify a verification method in the resolved DID document.
 
 The COSE signature MAY use a link:https://datatracker.ietf.org/doc/html/rfc3161[RFC 3161]-compliant time stamp to provide an additional, independent signal as to when the _<<_credential_holder,credential holder>>_ generated the *<<_identity_assertion,identity assertion>>.*
 If so, this time stamp shall be generated as described by link:++https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html#_time_stamps++[Section 10.3.2.5, “Time-stamps,”] of the C2PA technical specification.
@@ -14,7 +16,8 @@ If any issuer's credential supports querying its online credential status, that 
 
 ===== Signature algorithms
 
-The COSE signature MUST be secured using one of the signature algorithms defined in link:++https://c2pa.org/specifications/specifications/2.0/specs/C2PA_Specification.html#_digital_signatures++[Section 13.2, “Digital signatures,”] in version 2.1 or any subsequent version of the C2PA technical specification.
+Each COSE signature MUST be secured using one of the signature algorithms defined in link:++https://spec.c2pa.org/specifications/specifications/2.3/specs/C2PA_Specification.html#_digital_signatures++[Section 13.2, “Digital signatures,”] in version 2.3 or any subsequent version of the C2PA technical specification.
+The algorithms permitted at the time of writing are listed in xref:vcb-parse-cose-sign1[xrefstyle=full].
 
 ===== DID methods
 
@@ -31,6 +34,7 @@ A future version of this specification will likely align with the forthcoming wo
 
 Implementers SHOULD consult this section in the current version of this specification when releasing software updates and ensure their supported DID methods conform to it.
 
+[#vcb-did-verification-methods]
 ===== DID verification methods
 
 The `verificationMethod` containing any `holder`'s or `issuer`’s public key SHALL be expressed in the DID document using a publicly-documented DID verification method type.

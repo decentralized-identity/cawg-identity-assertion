@@ -1,10 +1,5 @@
 === Concepts adapted from W3C verifiable credentials specification
 
-:note-caption: To Do
-NOTE: Should we add a definition for a W3C verifiable presentation, or is that covered by W3C verifiable credential?
-
-:note-caption: Note
-
 The following definitions are adapted from the link:++https://www.w3.org/TR/vc-data-model/#terminology++[W3C verifiable credentials data model] specification, version 1.1.
 This specification uses the prefix “W3C” to denote concepts incorporated from that specification.
 
@@ -12,10 +7,14 @@ This specification uses the prefix “W3C” to denote concepts incorporated fro
 
 A tamper-evident credential that has authorship that can be cryptographically verified.
 
+==== W3C verifiable presentation
+
+A tamper-evident presentation of one or more _<<W3C verifiable credential,W3C verifiable credentials>>,_ or of data derived from them, whose authorship can be cryptographically verified.
+
 ==== W3C decentralized identifier
 
 A portable URL-based identifier, also known as a *DID,* associated with an entity.
-These identifiers are most often used in a _<<W3C verifiable credential>>_ and are associated with _<<_credential_subject,credential subjects>>_ such that a _<<W3C verifiable credential>>_ itself can be easily ported from one repository to another without the need to reissue the _<<W3C verifiable credential>>_.
+These identifiers are most often used in a _<<W3C verifiable credential>>_ and are associated with _<<_named_actor,credential subjects>>_ such that a _<<W3C verifiable credential>>_ itself can be easily ported from one repository to another without the need to reissue the _<<W3C verifiable credential>>_.
 An example of a DID is `did:example:123456abcdef`.
 
 ==== W3C decentralized identifier document

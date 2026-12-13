@@ -1,3 +1,4 @@
+[#_verifiable_credential_binding]
 === W3C verifiable credentials
 
 include::overview.adoc[]

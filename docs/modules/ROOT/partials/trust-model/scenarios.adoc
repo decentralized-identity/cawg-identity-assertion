@@ -4,7 +4,7 @@ The `signature` in an *<<_identity_assertion,identity assertion>>* could be cons
 
 IMPORTANT: “Content Credential” is a trademarked term that refers to _<<_c2pa_manifest,C2PA Manifests>>_ and MUST NOT be used in reference to *<<_identity_assertion,identity assertion>>* signatures.
 
-For each form of credential that an _<<_identity_asertion_consumer,identity assertion consumer>>_ is prepared to accept, it SHOULD maintain:
+For each form of credential that an _<<_identity_assertion_consumer,identity assertion consumer>>_ is prepared to accept, it SHOULD maintain:
 
 . a list of trust relationships that it is prepared to accept when interpreting any *<<_identity_assertion,identity assertion>>,* and
 . one or more mechanisms to check for credentials that have been _<<_credential_revocation,revoked>>_ by the _issuer._
@@ -15,10 +15,10 @@ IMPORTANT: The trust decisions described in the scenarios should only be evaluat
 
 The trust decision can result in one of three descriptions of the _<<_named_actor,named actor>>:_
 
-* *Trusted:* The _<<_identity_asertion_consumer,identity assertion consumer>>_ can verify a trust relationship to the _<<_named_actor,named actor>>_ through its established roots of trust.
-The _<<_identity_asertion_consumer,identity assertion consumer>>_ found no evidence that the credential was _<<_credential_revocation,revoked>>_ at the time the *<<_identity_assertion,identity assertion>>* was created.
-* *Well-formed:* The _<<_identity_asertion_consumer,identity assertion consumer>>_ can not verify a trust relationship to the _<<_named_actor,named actor>>._
-The _<<_identity_asertion_consumer,identity assertion consumer>>_ found no evidence that the credential was _<<_credential_revocation,revoked>>_ at the time the *<<_identity_assertion,identity assertion>>* was created.
+* *Trusted:* The _<<_identity_assertion_consumer,identity assertion consumer>>_ can verify a trust relationship to the _<<_named_actor,named actor>>_ through its established roots of trust.
+The _<<_identity_assertion_consumer,identity assertion consumer>>_ found no evidence that the credential was _<<_credential_revocation,revoked>>_ at the time the *<<_identity_assertion,identity assertion>>* was created.
+* *Well-formed:* The _<<_identity_assertion_consumer,identity assertion consumer>>_ can not verify a trust relationship to the _<<_named_actor,named actor>>._
+The _<<_identity_assertion_consumer,identity assertion consumer>>_ found no evidence that the credential was _<<_credential_revocation,revoked>>_ at the time the *<<_identity_assertion,identity assertion>>* was created.
 * *Revoked:* The credential used for signing the *<<_identity_assertion,identity assertion>>* had been _<<_credential_revocation,revoked>>_ at the time the *<<_identity_assertion,identity assertion>>* was created.
 
 ==== Named actor as issuer
@@ -54,11 +54,7 @@ In this scenario, the _<<_credential_holder,credential holder>>_ possesses a cre
 
 In this scenario, the hardware or software implementation that is generating the *<<_identity_assertion,identity assertion>>* MAY request a summary of the _<<_named_actor,named actor’s>>_ credential from the _<<_credential_holder,credential holder>>,_ and gather that information into the *<<_identity_assertion,identity assertion>>,* which it will then sign using its own credentials.
 
-:note-caption: To Do
-NOTE: Is this scenario actually possible as written? It describes using a VP, which would generally rely on multiple signatures - this is not supported by the current spec. 
-I suppose you could generate this VP without a signed VC, but it's an odd structure.
-
-:note-caption: Note
+NOTE: With a *<<_verifiable_credential_binding,verifiable credential binding,>>* the _<<_identity_assertion_generator,identity assertion generator>>_ can express this as a standalone verifiable credential that it issues and signs. The verifiable presentation received from the wallet is not enclosed, because the holder of an enclosing presentation has to be the subject of each credential it encloses (see xref:vp-property-holder[xrefstyle=full]).
 
 .Example using W3C verifiable credentials
 [sidebar]
@@ -109,7 +105,7 @@ The *<<_identity_assertion,identity assertion>>* SHOULD be treated as *well-form
 .. Is there a direct trust relationship with the _<<_named_actor,named actor’s>> credential issuer?_
 If so, proceed to step 3.
 .. Is there a transitive trust relationship with the _<<_named_actor,named actor’s>> credential issuer_ via its _credential issuer?_
-(In other words, does the _<<_identity_assertion_consumer,identity assertion consumer>>_ trust the _<<named_actor,named actor’s>> credential issuer_ to issue valid credentials?)
+(In other words, does the _<<_identity_assertion_consumer,identity assertion consumer>>_ trust the _<<_named_actor,named actor’s>> credential issuer_ to issue valid credentials?)
 If so, proceed to step 3.
 .. If neither relationship can be demonstrated, do not proceed.
 The *<<_identity_assertion,identity assertion>>* SHOULD be treated as *well-formed.*
