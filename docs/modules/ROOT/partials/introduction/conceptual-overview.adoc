@@ -34,7 +34,7 @@ The following diagram shows *<<_identity_assertion,identity assertion 1>>* using
 .Identity assertion structure
 image::overview/identity-assertion-structure.drawio.svg[Trust model for identity assertion,width=490,height=430,align="center"]
 
-The following diagram shows the _<<C2PA Manifest>>_ using the _<<_claim_generator,claim generator’s>>_ signature to seal:
+The following diagram shows the _<<C2PA Manifest>>_ using the _<<_c2pa_claim_generator,claim generator’s>>_ signature to seal:
 
 * assertions A1, A2, and A3,
 * identity assertion 1,
@@ -45,7 +45,7 @@ The following diagram shows the _<<C2PA Manifest>>_ using the _<<_claim_generato
 image::overview/manifest-structure.drawio.svg[Trust model for C2PA Manifest,width=520,height=470,align="center"]
 ====
 
-The *<<_identity_assertion,identity assertion>>* may be repeated any number of times to convey information specific to distinct _<<_named-actor,named actors>>._
+The *<<_identity_assertion,identity assertion>>* may be repeated any number of times to convey information specific to distinct _<<_named_actor,named actors>>._
 
 [#trust-signal-scope-two-ias]
 .Trust signal scope with two non-overlapping identity assertions
@@ -72,7 +72,7 @@ In this example, *<<_identity_assertion,identity assertion 2>>* is using its _<<
 
 The dark blue circle demonstrates the limit of *<<_identity_assertion,identity assertion 2’s>>* trust signal.
 
-Separately, the _<<C2PA Manifest>>_ uses the _<<_claim_generator,claim generator’s>>_ signature to seal:
+Separately, the _<<C2PA Manifest>>_ uses the _<<_c2pa_claim_generator,claim generator’s>>_ signature to seal:
 
 * assertions A1, A2, A3, A4, A5, and A6,
 * identity assertion 1,
@@ -112,7 +112,7 @@ In this example, *<<_identity_assertion,identity assertion 2>>* is using its _<<
 
 The dark blue circle demonstrates the limit of *<<_identity_assertion,identity assertion 2’s>>* trust signal, which completely overlaps the limit of *<<_identity_assertion,identity assertion 1’s>>* trust signal.
 
-Separately, the _<<C2PA Manifest>>_ uses the _<<_claim_generator,claim generator’s>>_ signature to seal:
+Separately, the _<<C2PA Manifest>>_ uses the _<<_c2pa_claim_generator,claim generator’s>>_ signature to seal:
 
 * assertions A1, A2, A3, A4, A5, and A6,
 * identity assertion 1,

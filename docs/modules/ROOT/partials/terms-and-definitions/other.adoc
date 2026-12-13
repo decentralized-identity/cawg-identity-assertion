@@ -13,7 +13,7 @@ Adapted from link:++https://trustoverip.github.io/ctwg-main-glossary/#term:revoc
 
 ==== Identity claims aggregator
 
-An _<<_actor,actor>>_ that collects identity claims (attestations) regarding a _<<_named actor,named actor>>_ from various _<<_identity_provider,identity providers>>_ and can replay those identity claims into *<<_identity assertion,identity assertions>>* on behalf of the _<<_named_actor,named actor>>._
+An _<<_actor,actor>>_ that collects identity claims (attestations) regarding a _<<_named_actor,named actor>>_ from various _<<_identity_provider,identity providers>>_ and can replay those identity claims into *<<_identity_assertion,identity assertions>>* on behalf of the _<<_named_actor,named actor>>._
 This _<<_actor,actor>>_ MAY be the same as the _<<_identity_assertion_generator,identity assertion generator>>._
 
 ==== Identity assertion
@@ -34,7 +34,7 @@ This MAY be the same _<<_actor,actor>>_ as the _<<C2PA claim generator>>._
 ==== Identity provider
 
 An _<<_actor,actor>>_ that is attesting to an identity of the _<<_named_actor,named actor>>_ as understood in the context of the _identity provider._
-This _<<actor,actor>>_ MAY be the _<<identity_assertion_generator,identity assertion generator>>,_ a third party contacted by the _<<identity_assertion_generator,identity assertion generator>>,_ or the issuer of an identity credential that is used by the _<<identity_assertion_generator,identity assertion generator>>._
+This _<<_actor,actor>>_ MAY be the _<<_identity_assertion_generator,identity assertion generator>>,_ a third party contacted by the _<<_identity_assertion_generator,identity assertion generator>>,_ or the issuer of an identity credential that is used by the _<<_identity_assertion_generator,identity assertion generator>>._
 
 ==== Named actor
 

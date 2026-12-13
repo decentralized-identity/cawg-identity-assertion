@@ -1,6 +1,6 @@
 ==== Identity claims aggregation technical description
 
-The _<<_identity_claims_aggregator,identity claims aggregator>>_ will produce a specific type of _<<_W3C verifiable credential,W3C verifiable credential>>_ called an “identity claims aggregation” that binds the identity attestation claims to the _<<C2PA asset>>._
+The _<<_identity_claims_aggregator,identity claims aggregator>>_ will produce a specific type of _<<_w3c_verifiable_credential,W3C verifiable credential>>_ called an “identity claims aggregation” that binds the identity attestation claims to the _<<C2PA asset>>._
 This credential, once signed with the _<<_identity_claims_aggregator,identity claims aggregator’s>>_ private key, is the `signature` value for the *<<_identity_assertion,identity assertion>>.*
 The signature value is further described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full].
 

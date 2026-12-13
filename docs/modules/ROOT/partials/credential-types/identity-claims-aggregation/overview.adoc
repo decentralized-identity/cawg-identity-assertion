@@ -27,7 +27,7 @@ It performs two important roles:
 1. It collects and verifies identity attestation claims from various _<<_identity_provider,identity providers>>_ such as social media sites and ID verification vendors.
 2. When the _<<_named_actor,named actor>>_ creates content, it creates a unique asset-specific credential binding the identity attestation claims collected earlier to the specific _<<C2PA asset>>_ being described.
 
-IMPORTANT: An *identity claims aggregation* claim does not support a _<<_named_actor,named actor>>_ using their own credential to directly issue their own signature for an *<<_identity assertion,identity assertion>>.*
+IMPORTANT: An *identity claims aggregation* claim does not support a _<<_named_actor,named actor>>_ using their own credential to directly issue their own signature for an *<<_identity_assertion,identity assertion>>.*
 A _<<_named_actor,named actor>>_ who wishes to sign with their own credential can use a *<<_verifiable_credential_binding,verifiable credential binding>>* instead, as described in xref:_verifiable_credential_binding[xrefstyle=full].
 
 The two workflows performed by the _<<_identity_claims_aggregator,identity claims aggregator>>_ are described in the sections below:
@@ -62,7 +62,7 @@ This workflow can be repeated any number of times to create new content on behal
 
 ===== Interpreting an identity assertion using identity claims aggregation
 
-At some later time, an _<<_identity_assertion_consumer,identity assertion consumer>>_ will interpret this *<<_identity assertion,identity assertion>>.*
+At some later time, an _<<_identity_assertion_consumer,identity assertion consumer>>_ will interpret this *<<_identity_assertion,identity assertion>>.*
 Assuming that the _<<_identity_assertion,identity assertion>>_ is deemed valid and from a trustworthy source, the content of the assertion should be interpreted as follows:
 
 [quote,Signed by identity claims aggregator]

@@ -14,7 +14,7 @@ A tamper-evident presentation of one or more _<<W3C verifiable credential,W3C ve
 ==== W3C decentralized identifier
 
 A portable URL-based identifier, also known as a *DID,* associated with an entity.
-These identifiers are most often used in a _<<W3C verifiable credential>>_ and are associated with _<<_credential_subject,credential subjects>>_ such that a _<<W3C verifiable credential>>_ itself can be easily ported from one repository to another without the need to reissue the _<<W3C verifiable credential>>_.
+These identifiers are most often used in a _<<W3C verifiable credential>>_ and are associated with _<<_named_actor,credential subjects>>_ such that a _<<W3C verifiable credential>>_ itself can be easily ported from one repository to another without the need to reissue the _<<W3C verifiable credential>>_.
 An example of a DID is `did:example:123456abcdef`.
 
 ==== W3C decentralized identifier document

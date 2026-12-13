@@ -20,7 +20,7 @@ Valid credential types and the corresponding `signature` data structures and `si
 A role value asserts the actor’s relationship to the asset state and the set of assertions sealed by that claim. Role values SHOULD be taken from xref:_named_actor_roles[xrefstyle=full]. 
 A role claim applies only to that bound claim and SHALL NOT be construed as a role across other claims or asset versions.
 * `expected_partial_claim` _(optional),_ if present, describes the content of the expected _<<C2PA claim>>,_ in which the *<<_identity_assertion,identity assertion>>* appears.
-It can be used to prevent the introduction or removal of _<<_c2pa_assertion,C2PA assertions>>_ (other than the _<<_referenced_assertion,referenced assertions>>_) that could create unintended or unexpected semantics for the overall _<<C2PA Manifest>>._
+It can be used to prevent the introduction or removal of _<<_c2pa_assertion,C2PA assertions>>_ (other than the _<<_referenced_assertions,referenced assertions>>_) that could create unintended or unexpected semantics for the overall _<<C2PA Manifest>>._
 The method for calculating this field is described in xref:_calculating_the_expected_partial_claim_field[xrefstyle=full].
 * `expected_claim_generator` _(optional),_ if present, describes the X.509 certificate of the expected _<<C2PA claim generator>>._
 It can be used to avoid creating an unwanted association between the _<<_named_actor,named actor>>_ and an unexpected or undesired _<<C2PA claim generator>>._
@@ -31,7 +31,7 @@ The method for calculating this field is described in xref:_calculating_the_expe
 The *<<_identity_assertion,identity assertion>>* SHALL have a label of `cawg.identity`.
 
 Multiple identity assertions may be used in the same _<<C2PA Manifest>>_ to describe the distinct roles of multiple _<<_actor,actors>>_ in creating a single _<<C2PA asset>>._
-This is illustrated in the xref:multiple-identity-assertions[multi-author example] from the conceptual overview.
+This is illustrated in the xref:trust-signal-scope-two-ias[multi-author example] from the conceptual overview.
 If this occurs, these assertions SHALL be given unique labels as described by link:++https://spec.c2pa.org/specifications/specifications/2.3/specs/C2PA_Specification.html#_multiple_instances++[Section 6.4, “Multiple instances,”] of the C2PA technical specification.
 
 ==== Referenced assertions requirements
