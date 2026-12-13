@@ -129,37 +129,13 @@ If the validator is able to complete the revocation status check, it should resp
 
 NOTE: This specification recommends that issuers and validators support the `BitstringStatusListEntry` type as defined by the link:https://www.w3.org/TR/vc-bitstring-status-list/[Bitstring status list] specification.
 
-====== Verify the credential’s schema
+====== Verify document structure
 
-:note-caption: To Do
-NOTE: Similar to the comment in the technical description, these json-ld docs will need to be updated with the current schema, including the additional (6+ total) cases mentioned in that comment.
-We also permit externally sourced credentials under this schema, which is not covered by this text.
-
-:note-caption: Note
-
-The requirements for identity claims aggregation credentials are summarized in a link:https://www.w3.org/TR/vc-json-schema/[verifiable credentials JSON schema] available at `https://cawg.io/identity/1.1/ica/schema/vc1.1/` or `https://cawg.io/identity/1.1/ica/schema/vc2.0/`.
-It is RECOMMENDED that verifiers use the `credentialSchema` to validate the structure and data integrity of the verifiable credential.
-
-NOTE: The schema document makes use of the `format` JSON Schema keyword.
-If used, the JSON Schema processor must enable the `format` usage.
+The validator MUST enforce the structural rules in xref:vc-schema[xrefstyle=full]. A violation MUST produce `cawg.vcb.invalid_verifiable_credential`, unless a more specific failure code applies.
 
 ===== Verify binding to C2PA asset
 
-For each verifiable presentation and verifiable credential in the payload, if the credential contains a `termsOfUse` property of `termsOfUse.type` `C2PAAssetBinding` and does not contain either the value `C2PABindingPresentation` in the credential's `type` property for a verifiable presentation or `C2PABindingCredential` in the credential's `type` property for a verifiable credential, then the validator MUST issue the failure code `cawg.vcb.signer_payload.mismatch`.
-
-If the payload contains a verifiable presentation, for each verifiable credential of `type` `C2PABindingCredential` enclosed in the verifiable presentation, the validator SHALL inspect each element of that verifiable credential's `termsOfUse` field as follows:
-
-* If the element is an array, then for each value in the array: if the verifiable presentation does not include an identical value in a matching field name's array in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, and there is at least one verifiable credential that does not include an identical value in a matching field name's array in its `termsOfUse` field of `type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-* If the element is not an array, and either the verifiable presentation or any verifiable credential contains an element with a matching field name but a different value in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-* If the element is not an array, the verifiable presentation does not include an identical element in its `termsOfUse` field of `termsOfUse.type` `C2PAAssetBinding`, and there is at least one verifiable credential that does not include an identical element in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-
-NOTE: The conditions above ensure the consistency of C2PA asset binding statements between a verifiable presentation and any verifiable credentials enclosed within it.
-
-The validator SHALL then take the parsed payloads of each verifiable presentation and verifiable credential, as well as the content of the `signer_payload` in the *<<_identity_assertion,identity assertion>>* and perform the series of transformations to each described in xref:binding-termsofuse-dataaggregation[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full].
-
-If the transformed `singer_payload` does not match the aggregated data from the asset binding, the validator MUST issue the failure code `cawg.vcb.signer_payload.mismatch`.
-
-The issuance of the failure codes `cawg.vcb.binding.mismatch` or `cawg.vcb.signer_payload.mismatch` SHALL NOT prevent the validator from continuing validation if they elect to do so.
+The validator MUST apply xref:binding-termsofuse-dataaggregation[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full]. The base identity assertion checks on `signer_payload.referenced_assertions`, including the required hard binding and hash verification, also apply to this signature type.
 
 ===== Verify verified identities
 
