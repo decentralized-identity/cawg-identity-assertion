@@ -64,11 +64,12 @@ This serialization should be performed using link:++https://www.rfc-editor.org/r
 
 ==== Serialization for credential types
 
-The signing credential for other *<<_identity_assertion,identity assertions>>* should be serialized depending on the credential type. For a verifiable credential binding, the serialization identifies the signing key rather than the credential content, because the outermost document is not signed until after `expected_countersigners` is computed. Enveloped verifiable credentials within a verifiable presentation are not part of this serialization.
+The signing credential for other *<<_identity_assertion,identity assertions>>* should be serialized depending on the credential type. For identity claims aggregation and verifiable credential bindings, the serialization identifies the signer rather than the credential content, because the asset-specific credential is not signed until after `expected_countersigners` is computed. Enveloped verifiable credentials within a verifiable presentation are not part of this serialization.
 
 [width="100%",cols="4,10",options="header"]
 |=======================
 | Credential type | Serialization
 | X.509 certificate | End-entity certificate
+| Identity claims aggregation | The UTF-8 encoding of the DID that identifies the identity claims aggregator: the `issuer` value of the identity claims aggregation credential, or `issuer.id` when `issuer` is an object, as described in xref:_identity_claims_aggregation[xrefstyle=full]
 | Verifiable credential binding | The `kid` value from the protected header of the outermost `COSE_Sign1` structure: the UTF-8 encoding of the DID URL that identifies the signing key of the outermost document's issuer (for a verifiable credential) or holder (for a verifiable presentation), as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full]
 |=======================
