@@ -39,7 +39,7 @@ NOTE: Only the Ed25519 instance of EdDSA is supported.
 
 If the `alg` header contains any other value or is not present, the validator MUST issue the failure code `cawg.vcb.invalid_alg` but MAY continue validation.
 
-The validator SHALL inspect the `COSE_Sign1` protected header `kid`. If it is not present or is not a DID URL, the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation.
+The validator SHALL inspect the `COSE_Sign1` protected header `kid`. If it is not present, is not a byte string, or is not the UTF-8 encoding of a DID URL, the validator MUST issue the failure code `cawg.vcb.invalid_kid` but MAY continue validation.
 
 The validator SHALL inspect the `COSE_Sign1` protected header `content type` to determine the content type of the enclosed credential.
 The `content type` header MUST be one of the exact values `application/vc` or `application/vp`.
@@ -173,7 +173,7 @@ The validator MUST complete every required check for the outermost document and 
 
 |`cawg.vcb.invalid_kid`
 | Failure
-| The `kid` protected header is missing, is not a DID URL, or names a DID other than the credential issuer or presentation holder.
+| The `kid` protected header is missing, is not a byte string containing the UTF-8 encoding of a DID URL, or names a DID other than the credential issuer or presentation holder.
 
 |`cawg.vcb.invalid_content_type`
 | Failure
