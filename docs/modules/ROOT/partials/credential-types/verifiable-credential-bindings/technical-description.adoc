@@ -14,9 +14,23 @@ In a standalone VC, the issuer signs the asset binding and the credential claims
 [#vc-property-context]
 ===== Context
 
-Every VC and VP MUST use the VCDM 2.0 base context. The outermost document and any enclosed VC using CAWG terms defined by this section MUST also include `https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld`.
+Every VC and VP MUST use the VCDM 2.0 base context `https://www.w3.org/ns/credentials/v2` as the first entry of its `@context` array.
 
-A validator MUST process this context from a locally stored copy of the context document published with this specification and MUST NOT dereference the context URL during validation.
+A *CAWG document* is the outermost document, or an enclosed VC whose `type` contains `C2PABindingCredential` or `CAWGVerifiedIdentities`. The `@context` property of a CAWG document MUST be exactly the following array of two strings, in this order:
+
+[source,json]
+----
+[
+  "https://www.w3.org/ns/credentials/v2",
+  "https://cawg.io/identity/1.3-draft+vc-vp/_attachments/vcb-context.jsonld"
+]
+----
+
+A member named `@context` MUST NOT appear anywhere else within a CAWG document, with one exception: each `EnvelopedVerifiableCredential` entry in a verifiable presentation's `verifiableCredential` array MUST have an `@context` member whose value is exactly the string `https://www.w3.org/ns/credentials/v2`. A CAWG document therefore cannot contain embedded or scoped context definitions. Properties not defined by either context remain permitted and are interpreted using the issuer-dependent vocabulary of the VCDM 2.0 base context.
+
+Because the context is fixed, a validator can check it by comparing strings and is not required to perform JSON-LD processing. A validator that does perform JSON-LD processing MUST use a locally stored copy of each context document and MUST NOT dereference a context URL during validation.
+
+An enclosed VC that is not a CAWG document is interpreted under its issuer's own contexts, subject only to the VCDM 2.0 base context requirement above.
 
 NOTE: The context URL above identifies the draft context. It will be replaced with the URL of the released context when this version of the specification is published.
 
@@ -70,7 +84,7 @@ IMPORTANT: Due to the requirement in this section that any verifiable presentati
 
 The `credentialSubject` property MUST be either a single object or a non-empty array of such objects.
 
-In a VC of type `CAWGVerifiedIdentities`, each subject MUST contain a non-empty `verifiedIdentities` array. Each element MUST be an object describing one verification and MUST satisfy the verified identity requirements below. Each verification MUST expand to a distinct anonymous JSON-LD node. The subject's `id` identifies the actor. The verification's provider and date belong to that verification.
+In a VC of type `CAWGVerifiedIdentities`, each subject MUST contain a non-empty `verifiedIdentities` array. Each element MUST be an object describing one verification and MUST satisfy the verified identity requirements below. An element MUST NOT contain an `id` or `@id` member, so each verification remains a separate, unnamed object. The subject's `id` identifies the actor. The verification's provider and date belong to that verification.
 
 .Example credential subject
 [source,json]
