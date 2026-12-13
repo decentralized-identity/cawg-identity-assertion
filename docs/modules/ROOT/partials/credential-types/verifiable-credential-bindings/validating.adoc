@@ -8,14 +8,6 @@ A successful validation report SHOULD include the content of any verifiable cred
 
 A validator shall maintain the following lists for verifiable credential issuers:
 
-:note-caption: To Do
-NOTE: The validator now needs to concern themselves with additional types of credential issuers:
-* Issuers they trust/expect to be issuing C2PA Asset Bindings
-* Issuers they trust to issue identity credentials of certain types, but do not expect to isuue C2PA Asset Bindings.
-It's unclear how separate these two archetypes should be.
-
-:note-caption: Note
-
 * A list of direct identity credential issuers that the validator considers trusted.
 * A list of trust anchors (issuers of credentials for identity credential issuers) that the validator considers trusted.
 
@@ -28,7 +20,7 @@ The validator SHALL follow the steps outlined in the following subsections in th
 
 ====== Parse the `COSE_Sign1` structure
 
-The validator SHALL parse the full `signature` value as a `COSE_Sign1` object as described in link:++https://www.rfc-editor.org/rfc/rfc9052.html#name-signing-with-one-signer++[Section 4.2, “Signing with one signer,”] of RFC 9052.
+The validator SHALL parse the full `signature` value as a single tagged `COSE_Sign1` object with an attached payload and no trailing bytes as described in link:++https://www.rfc-editor.org/rfc/rfc9052.html#name-signing-with-one-signer++[Section 4.2, “Signing with one signer,”] of RFC 9052.
 If parsing fails, the validator MUST stop validation at this point and issue the failure code `cawg.vcb.invalid_cose_sign1`.
 
 The validator SHALL inspect the `COSE_Sign1` protected header `alg` to determine the cryptographic algorithm used to issue the signature.
@@ -52,25 +44,11 @@ If it is not, the validator MUST issue the failure code `cawg.vcb.invalid_conten
 
 ====== Parse the payload
 
-The validator SHALL obtain the unprotected `payload` of the `COSE_Sign1` data structure.
-This payload is the raw JSON-LD content of the verifiable credential or presentation.
-A validator SHALL attempt to parse the core data syntax of this credential using the following methods:
-
-* link:++https://www.w3.org/TR/vc-data-model/#syntaxes++[Section 6, “Syntaxes,” of Verifiable credentials data model, version 1.1]
-* link:++https://www.w3.org/TR/vc-data-model-2.0/#syntaxes++[Section 6, “Syntaxes,” of Verifiable credentials data model, version 2.0]
-
-If the validator is unable to parse the credential using either version of the Verifiable credentials data model, the validator MUST stop validation at this point and issue the failure code `cawg.vcb.invalid_verifiable_credential`.
-
-NOTE: This specification defines a series of success and failure codes that align with the C2PA technical specification.
-A validator MAY also provide supplementary information to its client, such as “problem details” as defined in link:++https://www.w3.org/TR/vc-data-model-2.0/#verification++[Section 7.1, “Validation,”] of the W3C verifiable credentials data model specification.
+The validator MUST parse the attached COSE payload as a UTF-8 JSON object and reject duplicate member names. It MUST validate the document against VCDM 2.0 and this profile. The protected content type MUST agree with the document type. Invalid payloads MUST produce `cawg.vcb.invalid_verifiable_credential`; a content-type mismatch MUST produce `cawg.vcb.invalid_content_type`.
 
 ====== Parse the enveloped verifiable credentials
 
-The payload MAY be structured as a verifiable credential or a verifiable presentation.
-
-If the payload is structured as a verifiable presentation, and that verifiable presentation does not contain at least one enveloped verifiable credential, the validator MUST stop validation at this point and issue the failure code `cawg.vcb.invalid_verifiable_credential`.
-
-Otherwise, the validator SHALL repeat the steps in xref:_parse_the_cose_sign1_structure[xrefstyle=full] and xref:_parse_the_payload[xrefstyle=full] for each verifiable credential in a the verifiable presentation, using the deconstructed data URL as the signature value.
+For a VP, the validator MUST decode each enclosed `application/vc+cose` data URL as specified by the W3C JOSE and COSE Recommendation, then apply the COSE and payload checks to each resulting VC. The enclosed payload MUST be a VC with protected content type `application/vc`. A VP MUST NOT contain another VP. A missing or malformed envelope MUST produce `cawg.vcb.invalid_verifiable_credential`.
 
 ====== Obtain any credential holder's and issuer’s public keys
 
@@ -83,141 +61,88 @@ The validator SHALL resolve the DID document as described in link:++https://www.
 If the DID uses a DID method that is unsupported by the validator, the validator MUST issue the failure code `cawg.vcb.did_unsupported_method` but MAY continue validation.
 If the DID can not be resolved, the validator MUST issue the failure code `cawg.vcb.did_unavailable` but MAY continue validation.
 
-The validator SHALL parse the DID document and locate within the DID document the `assertionMethod` verification method as described in link:++https://www.w3.org/TR/did-1.0/#assertion++[Section 5.3.2, “Assertion,”] of the DID specification.
+The validator MUST use the verification method selected by the proof and authorized by the resolved DID document. For a VC issuer, the verification method MUST be authorized for `assertionMethod`. For a VP holder, it MUST be authorized for `authentication`. The validator MUST apply the holder-to-subject comparison to every enclosed VC and issue `cawg.vcb.holder_subject_mismatch` if any subject identifier is missing or differs from the holder DID.
 This verification method SHALL contain public key material corresponding to the stated identity.
 If the DID document cannot be parsed or the public key material cannot be located, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
 
 The validator SHALL verify that the `type` code for this public key is on the supported list of DID verification methods as described in xref:_did_verification_methods[xrefstyle=full].
 If the type is not supported, the validator MUST issue the failure code `cawg.vcb.invalid_did_document` but MAY continue validation.
 
-:note-caption: To Do
-NOTE: This precludes the self-issuance of verifiable credentials (but not of verifiable presentations).
-This should be changed to accommodate the new workflows like self-issued credentials (e.g. provisional IDs), but not necessary for a first release.
-
-:note-caption: Note
-
 The validator SHALL verify that each issuer’s DID is present or can be traced to its preconfigured list of trustable entities.
 If the issuer is not verifiably trusted, the validator MUST issue the failure code `cawg.vcb.untrusted_issuer` but MAY continue validation.
 
 ====== Verify the COSE signature
 
-The validator SHALL verify the signature using the public key material just identified and the unsecured verifiable credential as payload as described by link:++https://www.rfc-editor.org/rfc/rfc9052#section-4.4++[Section 4.4, “Signing and verification process,”] of RFC 9052.
+The validator SHALL verify the signature using the public key material just identified and the exact attached payload bytes of the particular VC or VP as described by link:++https://www.rfc-editor.org/rfc/rfc9052#section-4.4++[Section 4.4, “Signing and verification process,”] of RFC 9052.
 If the signature does not match, the validator MUST issue the failure code `cawg.vcb.signature_mismatch` but MAY continue validation.
 
 ====== Verify the time stamp, if present
 
-:note-caption: To Do
-NOTE: What should be done about timestamps in verifiable credentials enclosed by a verifiable presentation? Do we ignore them? Include them? Include them with appropriate disclosures? By default, the text below will ignore them.
-
-:note-caption: Note
-
-The validator SHALL inspect the time stamp included in the full `signature` value's parsed `COSE_Sign1` data structure if it is present.
+The validator SHALL inspect any timestamp on the outermost COSE object. An enclosed credential timestamp, if present, MUST be verified against that credential’s own signature. It supplies no evidence of when the holder made the presentation.
 This will be stored in a COSE unprotected header named `sigTst2`.
-If such a header is found, the validator SHALL follow the procedure described in link:++https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html#_time_stamps++[Section 10.3.2.5, “Time-stamps,”] of the C2PA technical specification.
+For each such header, the validator SHALL follow the procedure described in link:++https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html#_time_stamps++[Section 10.3.2.5, “Time-stamps,”] of the C2PA technical specification.
 If the validation is successful, the validator MUST issue the success code `cawg.vcb.time_stamp.validated`.
 If the validation is not successful, the validator MUST issue the status code `cawg.vcb.time_stamp.invalid`.
 It MAY continue validation, but MUST NOT use the time stamp in any further validation calculation.
 
 IMPORTANT: C2PA “version 1” time stamps are not supported when used in *<<_identity_assertion,identity assertions>>.*
-A validator SHOULD ignore any value found in a `sigTst` unprotected header.
+A validator MUST reject a `sigTst` unprotected header with `cawg.vcb.time_stamp.invalid`.
 
 ====== Verify each credential’s validity range
 
-:note-caption: To Do
-NOTE: It's now possible to have a verifiable presentation with multiple verifiable credentials, wherein only some of the verifiable credentials are outside their validity periods.
-I believe this section still covers this use case, but it is worth considering additional specifications on the error codes.
-
-:note-caption: Note
-
 The validator SHALL inspect each verifiable credential's effective date.
-This may be stored as `issuanceDate` or `validFrom`, depending on the version of the verifiable credentials data model in use.
+This MUST be stored as `validFrom`.
 If this field is missing from any verifiable credential, the validator MUST issue the failure code `cawg.vcb.valid_from.missing` but MAY continue validation.
 
 The validator SHALL compare the effective date of each credential against each of the following values, if available:
 
 * Current date and time
 * Time stamp for the C2PA Manifest as described in link:++https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html#_time_stamps++[Section 10.3.2.5, “Time-stamps,”] of the C2PA technical specification
-* Time stamp for the COSE signature as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full]
+* Validated time stamp for the outermost COSE signature as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full]
 
-If the effective date is later than any of the above values, the validator MUST issue the failure code `cawg.vcb.valid_from.invalid` but MAY continue validation.
+If the effective date cannot be parsed or is later than any of the above values, the validator MUST issue the failure code `cawg.vcb.valid_from.invalid` but MAY continue validation.
 
 If a credential contains an expiration date, the validator SHALL inspect that date.
-This may be stored as `expirationDate` or `validUntil`, depending on the version of the verifiable credentials data model in use.
+This MUST be stored as `validUntil`.
 If this field is missing, the validator SHALL proceed without issuing any status code.
 
 If the expiration date is present, the validator SHALL compare the expiration date against each of the following values, if available:
 
 * Current date and time
 * Time stamp for the C2PA Manifest as described in link:++https://c2pa.org/specifications/specifications/2.1/specs/C2PA_Specification.html#_time_stamps++[Section 10.3.2.5, “Time-stamps,”] of the C2PA technical specification
-* Time stamp for the COSE signature as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full]
+* Validated time stamp for the outermost COSE signature as described in xref:_verifiable_credential_proof_mechanism[xrefstyle=full]
 
-If the expiration date is earlier than any of the above values, the validator MUST issue the failure code `cawg.vcb.valid_until.invalid` but MAY continue validation.
+If the expiration date cannot be parsed, is at or before the effective date, or is at or before any of the above values, the validator MUST issue the failure code `cawg.vcb.valid_until.invalid` but MAY continue validation.
 
 ====== Verify each credential’s revocation status
 
-:note-caption: To Do
-NOTE: Similarly to the previous section, it's now reasonable to encounter a set of verifiable credentials that have only been partially revoked, and it would be nice to provide guidance on how to indicate that.
+The validator MUST evaluate each credential’s declared revocation entries, accepting an object or array of objects in `credentialStatus`. For each revocation entry it SHALL perform the checks specified by the entry’s `type`, including authentication of the status information. Any revoked result fails validation of the binding. A missing `credentialStatus` field requires no revocation check.
 
-:note-caption: Note
+If a declared revocation entry uses a type unsupported by the validator, the validator MAY continue validation and MUST issue the failure code `cawg.vcb.revocation.unsupported`.
 
-If a verifiable credential contains a `credentialStatus` entry, the validator SHALL inspect the contents of that entry.
-If the credential contains an entry with its `statusPurpose` set to `revocation`, the validator SHALL follow the procedures described as described by the corresponding `type` entry.
-
-If the `credentialStatus` entry is present but does not contain a revocation list supported by the validator, the validator MAY continue validation and SHOULD issue the failure code `cawg.vcb.revocation.unsupported`.
-
-If the `credentialStatus` entry contains a revocation list that is supported by the validator but is inaccessible (e.g. due to network connection issues), the validator MAY continue validation and SHOULD issue the failure code `cawg.vcb.revocation.unavailable`.
+If a supported revocation entry cannot be checked (for example, because the status list is unavailable or invalid), the validator MAY continue validation and MUST issue the failure code `cawg.vcb.revocation.unavailable`.
 
 If the validator is able to complete the revocation status check, it should respond as follows:
 
 * If the status check indicates that the credential has not been revoked, the validator SHOULD continue validation and SHOULD issue the success code `cawg.vcb.credential.not_revoked`.
 * If the status check indicates that the credential has been revoked, the validator SHOULD NOT continue validation and MUST issue the failure code `cawg.vcb.credential.revoked`.
 
-NOTE: This specification recommends that issuers and validators support the `BitstringStatusListEntry` type as defined by the link:https://www.w3.org/TR/vc-bitstring-status-list/[Bitstring status list] specification (in 1.0 draft status as of this writing).
+NOTE: This specification recommends that issuers and validators support the `BitstringStatusListEntry` type as defined by the link:https://www.w3.org/TR/vc-bitstring-status-list/[Bitstring status list] specification.
 
-====== Verify the credential’s schema
+====== Verify document structure
 
-:note-caption: To Do
-NOTE: Similar to the comment in the technical description, these json-ld docs will need to be updated with the current schema, including the additional (6+ total) cases mentioned in that comment.
-We also permit externally sourced credentials under this schema, which is not covered by this text.
-
-:note-caption: Note
-
-The requirements for identity claims aggregation credentials are summarized in a link:https://www.w3.org/TR/vc-json-schema/[verifiable credentials JSON schema] available at `https://cawg.io/identity/1.1/ica/schema/vc1.1/` or `https://cawg.io/identity/1.1/ica/schema/vc2.0/`.
-It is RECOMMENDED that verifiers use the `credentialSchema` to validate the structure and data integrity of the verifiable credential.
-
-NOTE: The schema document makes use of the `format` JSON Schema keyword.
-If used, the JSON Schema processor must enable the `format` usage.
+The validator MUST enforce the structural rules in xref:vc-schema[xrefstyle=full]. A violation MUST produce `cawg.vcb.invalid_verifiable_credential`, unless a more specific failure code applies.
 
 ===== Verify binding to C2PA asset
 
-For each verifiable presentation and verifiable credential in the payload, if the credential contains a `termsOfUse` property of `termsOfUse.type` `C2PAAssetBinding` and does not contain either the value `C2PABindingPresentation` in the credential's `type` property for a verifiable presentation or `C2PABindingCredential` in the credential's `type` property for a verifiable credential, then the validator MUST issue the failure code `cawg.vcb.signer_payload.mismatch`.
-
-If the payload contains a verifiable presentation, for each verifiable credential of `type` `C2PABindingCredential` enclosed in the verifiable presentation, the validator SHALL inspect each element of that verifiable credential's `termsOfUse` field as follows:
-
-* If the element is an array, then for each value in the array: if the verifiable presentation does not include an identical value in a matching field name's array in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, and there is at least one verifiable credential that does not include an identical value in a matching field name's array in its `termsOfUse` field of `type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-* If the element is not an array, and either the verifiable presentation or any verifiable credential contains an element with a matching field name but a different value in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-* If the element is not an array, the verifiable presentation does not include an identical element in its `termsOfUse` field of `termsOfUse.type` `C2PAAssetBinding`, and there is at least one verifiable credential that does not include an identical element in its `termsOfUse` field of `termsOfUse.type: C2PAAssetBinding`, then the validator MUST issue the failure code `cawg.vcb.binding.mismatch`.
-
-NOTE: The conditions above ensure the consistency of C2PA asset binding statements between a verifiable presentation and any verifiable credentials enclosed within it.
-
-The validator SHALL then take the parsed payloads of each verifiable presentation and verifiable credential, as well as the content of the `signer_payload` in the *<<_identity_assertion,identity assertion>>* and perform the series of transformations to each described in xref:binding-termsofuse-dataaggregation[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full].
-
-If the transformed `singer_payload` does not match the aggregated data from the asset binding, the validator MUST issue the failure code `cawg.vcb.signer_payload.mismatch`.
-
-The issuance of the failure codes `cawg.vcb.binding.mismatch` or `cawg.vcb.signer_payload.mismatch` SHALL NOT prevent the validator from continuing validation if they elect to do so.
+The validator MUST apply xref:binding-termsofuse-dataaggregation[xrefstyle=full] and xref:binding-termsofuse-payloadconstruction[xrefstyle=full]. The base identity assertion checks on `signer_payload.referenced_assertions`, including the required hard binding and hash verification, also apply to this signature type.
 
 ===== Verify verified identities
-
-:note-caption: To Do
-NOTE: This leaves the door open to identity types from other credential types, but does so by remaining silent, which isn't a great policy.
-The validation spec is also currently silent on interpreting who is attesting to each statement made in the identity assertion - ideally it would differentiate between a trusted issuer and a self-signed credential (which could be either a VC or VP).
-
-:note-caption: Note
 
 For each verifiable credential of `type: CAWGVerifiedIdentities` in the payload, the validator SHALL inspect the contents of the `credentialSubject` field, unless the field is an array, in which case the validator SHALL inspect each element of the array.
 If the field is an empty object or the array is empty, the validator MUST issue the failure code `cawg.vcb.verified_identities.missing` but MAY continue validation.
 
-For each element, it SHALL verify each of the conditions stated in xref:#vc-credentialsubject-verifiedIdentities[xrefstyle=full] and issue the failure code `cawg.vcb.verified_identities.invalid` if any condition stated there is unmet.
+For each element, it SHALL verify each of the conditions stated in xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full] and issue the failure code `cawg.vcb.verified_identities.invalid` if any condition stated there is unmet.
 
 The validator MAY annotate entries in the `credentialSubject` field according to its own policies regarding trust or validity of each identity.
 
@@ -226,7 +151,7 @@ For that reason, it is RECOMMENDED that the validator provide an out-of-band sig
 
 ===== Success code
 
-If the validator has completed the process without generating any failure codes, it MUST issue the success code `cawg.vcb.credential_valid` for this assertion.
+The validator MUST complete every required check for the outermost document and every enclosed credential. If all required checks pass and no failure codes were generated, it MUST issue the success code `cawg.vcb.credential_valid` for this assertion.
 
 ===== Status codes
 
@@ -334,6 +259,9 @@ If the validator has completed the process without generating any failure codes,
 | Failure
 | The VP holder identifier is missing or is not a DID.
 
+|`cawg.vcb.holder_subject_mismatch`
+| Failure
+| An enclosed credential subject identifier is missing or differs from the VP holder identifier.
 
 |`cawg.vcb.binding.mismatch`
 | Failure

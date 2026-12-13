@@ -14,7 +14,7 @@ If any issuer's credential supports querying its online credential status, that 
 
 ===== Signature algorithms
 
-The COSE signature MUST be secured using one of the signature algorithms defined in link:++https://c2pa.org/specifications/specifications/2.0/specs/C2PA_Specification.html#_digital_signatures++[Section 13.2, “Digital signatures,”] in version 2.1 or any subsequent version of the C2PA technical specification.
+Each COSE signature MUST use an algorithm listed in xref:_parse_the_cose_sign1_structure[xrefstyle=full].
 
 ===== DID methods
 
