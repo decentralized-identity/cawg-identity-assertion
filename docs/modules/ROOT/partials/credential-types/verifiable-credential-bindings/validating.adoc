@@ -44,7 +44,7 @@ If it is not, the validator MUST issue the failure code `cawg.vcb.invalid_conten
 
 ====== Parse the payload
 
-The validator MUST parse the attached COSE payload as a UTF-8 JSON object and reject duplicate member names. It MUST validate the document against VCDM 2.0 and this profile. The protected content type MUST agree with the document type. Invalid payloads MUST produce `cawg.vcb.invalid_verifiable_credential`; a content-type mismatch MUST produce `cawg.vcb.invalid_content_type`.
+The validator MUST parse the attached COSE payload as a UTF-8 JSON object and reject duplicate member names. It MUST validate the document against VCDM 2.0 and this profile. At every use of a CAWG term defined by this profile, the active definition MUST match the CAWG context, including within scoped contexts. A mismatch MUST produce `cawg.vcb.invalid_verifiable_credential`. A validator MUST reject a conflicting redefinition of a protected context term with `cawg.vcb.invalid_verifiable_credential`. For example, a context following the required CAWG context that maps `referencedAssertions` to another IRI MUST produce this failure. The protected content type MUST agree with the document type. Invalid payloads MUST produce `cawg.vcb.invalid_verifiable_credential`; a content-type mismatch MUST produce `cawg.vcb.invalid_content_type`.
 
 ====== Parse the enveloped verifiable credentials
 
@@ -139,15 +139,9 @@ The validator MUST apply xref:binding-termsofuse-dataaggregation[xrefstyle=full]
 
 ===== Verify verified identities
 
-For each verifiable credential of `type: CAWGVerifiedIdentities` in the payload, the validator SHALL inspect the contents of the `credentialSubject` field, unless the field is an array, in which case the validator SHALL inspect each element of the array.
-If the field is an empty object or the array is empty, the validator MUST issue the failure code `cawg.vcb.verified_identities.missing` but MAY continue validation.
+For each VC of type `CAWGVerifiedIdentities`, inspect every subject in `credentialSubject`, treating a single subject object as one subject. An absent or empty subject or a missing or empty `verifiedIdentities` array MUST produce `cawg.vcb.verified_identities.missing`. A malformed array or a verification that violates the requirements in xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full] MUST produce `cawg.vcb.verified_identities.invalid`. Validation MAY continue after either failure.
 
-For each element, it SHALL verify each of the conditions stated in xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full] and issue the failure code `cawg.vcb.verified_identities.invalid` if any condition stated there is unmet.
-
-The validator MAY annotate entries in the `credentialSubject` field according to its own policies regarding trust or validity of each identity.
-
-NOTE: The C2PA validation status mechanism does not currently define a mechanism for signaling _which_ entry within a given assertion is the cause for a validation status entry.
-For that reason, it is RECOMMENDED that the validator provide an out-of-band signal which identifies which of the entries in the `credentialSubject` field is not accepted.
+The validator MAY annotate each verification according to its own trust policy. When reporting a failure, it SHOULD identify the affected subject and verification out of band.
 
 ===== Success code
 

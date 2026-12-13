@@ -26,7 +26,7 @@ A verifiable presentation's `type` property MUST contain the two entries:
 
 A verifiable credential's `type` property MUST contain the entry `VerifiableCredential`.
 A VC MUST include `C2PABindingCredential` in its `type` if and only if it contains a `C2PAAssetBinding` entry.
-If that verifiable credential contains a verified entity type described in the list xref:vc-credentialsubject-verifiedidentity-type[xrefstyle=full], then the credential's `type` property MUST also contain the entry `CAWGVerifiedIdentities`.
+If any credential subject contains the CAWG `verifiedIdentities` property, then the credential's `type` property MUST also contain the entry `CAWGVerifiedIdentities`.
 
 [#vc-property-issuer]
 ===== Issuer
@@ -60,64 +60,39 @@ IMPORTANT: Due to the requirement in this section that any verifiable presentati
 
 The `credentialSubject` property MUST be either a single object or a non-empty array of such objects.
 
-If a verifiable credential includes the entry `CAWGVerifiedIdentities` in its `type` property, then every entry in the `credentialSubject` property MUST meet all of the requirements in the remainder of this subsection. 
+In a VC of type `CAWGVerifiedIdentities`, each subject MUST contain a non-empty `verifiedIdentities` array. Each element MUST be an object describing one verification and MUST satisfy the verified identity requirements below. Each verification MUST expand to a distinct anonymous JSON-LD node. The subject's `id` identifies the actor. The verification's provider and date belong to that verification.
 
-IMPORTANT: Verifiable credentials without the entry `CAWGVerifiedIdentities` in their `type` property can still be included in a *verifiable credential binding*, and do not need to meet the requirements of this subsection relating to the `CAWGVerifiedIdentities` type.
-
-.Example:
+.Example credential subject
 [source,json]
 ----
-"credentialSubject": [
+{
+  "id": "did:key:z6MkhArBTt4bTaBjhWJZhy5oPdmXeK6rwuAb3fZtc5nhs8KQ",
+  "verifiedIdentities": [
     {
-        "name": "First-Name Last-Name",
-        "type": "cawg.document_verification",
-        "provider": {
+      "name": "First-Name Last-Name",
+      "type": "cawg.document_verification",
+      "provider": {
         "id": "https://example-id-verifier.com",
         "name": "Example ID Verifier"
-        },
-        "verifiedAt": "2024-07-26T22:30:15Z"
+      },
+      "verifiedAt": "2024-07-26T22:30:15Z"
     },
     {
-        "type": "cawg.web_site",
-        "uri": "https://named-actor-site.example",
-        "verifiedAt": "2024-09-25T22:13:35Z"
-    },
-    {
-        "type": "cawg.affiliation",
-        "provider": {
+      "type": "cawg.affiliation",
+      "provider": {
         "id": "https://example-affiliated-organization.com",
-        "name": "Example Affiliated Organization",
-        },
-        "verifiedAt": "2024-07-26T22:29:57Z"
-    },
-    {
-        "type": "cawg.social_media",
-        "name": "Silly Cats 929",
-        "username": "username",
-        "uri": "https://example-social-network.com/username",
-        "provider": {
-        "id": "https://example-social-network.com",
-        "name": "Example Social Network"
-        },
-        "verifiedAt": "2024-05-27T08:40:39.569856Z"
-    },
-    {
-        "type": "cawg.crypto_wallet",
-        "address": "fa64ef445f994138bdeb9baac6ce1e16",
-        "uri": "https://example-crypto-wallet.com/fa64ef445f994138bdeb9baac6ce1e16",
-        "provider": {
-        "id": "https://example-crypto-wallet.com",
-        "name": "Example Crypto Wallet"
-        },
-        "verifiedAt": "2024-05-27T08:40:39.569856Z"
+        "name": "Example Affiliated Organization"
+      },
+      "verifiedAt": "2024-07-26T22:29:57Z"
     }
-]
+  ]
+}
 ----
 
 [#vc-credentialsubject-verification-type]
 ====== Verified identity type
 
-The `credentialSubject.type` property MUST be present and MUST be a non-empty string that defines the type of verification that was performed by the _<<_identity_provider,identity provider>>._
+The `verifiedIdentities[].type` property MUST be present and MUST be a non-empty string that defines the type of verification that was performed by the _<<_identity_provider,identity provider>>._
 This specification defines the following values which _<<_identity_assertion_consumer,identity assertion consumers>>_ SHOULD be prepared to accept:
 
 [width="100%",cols="4,10",options="header"]
@@ -143,49 +118,49 @@ This could be a professional organization or an employment relationship.
 
 |=======================
 
-Other string values MAY be used in `credentialSubject.type`, subject to restrictions described in xref:_labels[xrefstyle=full].
+Other string values MAY be used in `verifiedIdentities[].type`, subject to restrictions described in xref:_labels[xrefstyle=full].
 
 [#vc-credentialsubject-verifiedidentity-name]
 ====== Display name
 
-The `credentialSubject.name` property MAY be present.
+The `verifiedIdentities[].name` property MAY be present.
 If present, it MUST NOT be empty and must be a string defining the _<<_named_actor,named actor’s>>_ name as understood by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.document_verification`, the `credentialSubject.name` property MUST be present and MUST exactly match the name found on the identity documents.
+If the `type` of this verified identity is `cawg.document_verification`, the `verifiedIdentities[].name` property MUST be present and MUST exactly match the name found on the identity documents.
 
 [#vc-credentialsubject-verifiedidentity-username]
 ====== User name
 
-The `credentialSubject.username` property MAY be present.
+The `verifiedIdentities[].username` property MAY be present.
 If present, it MUST be a non-empty text string representing the _<<_named_actor,named actor’s>>_ user name as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.social_media`, the `credentialSubject.username` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
+If the `type` of this verified identity is `cawg.social_media`, the `verifiedIdentities[].username` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
 
 [#vc-credentialsubject-verifiedidentity-address]
 ====== Address
 
-The `credentialSubject.address` property MAY be present.
+The `verifiedIdentities[].address` property MAY be present.
 If present, it MUST be a non-empty text string representing the _<<_named_actor,named actor’s>>_ cryptographic address as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.crypto_wallet`, the `credentialSubject.address` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
+If the `type` of this verified identity is `cawg.crypto_wallet`, the `verifiedIdentities[].address` property MUST be present and MUST be the unique alphanumeric string that can be used to identity the _<<_named_actor,named actor>>_ within this service.
 
 [#vc-credentialsubject-verifiedidentity-uri]
 ====== URI
 
-The `credentialSubject.uri` property MAY be present.
+The `verifiedIdentities[].uri` property MAY be present.
 If present, it must be a valid URI which is the primary point of contact for the _<<_named_actor,named actor>>_ as assigned by the _<<_identity_provider,identity provider>>._
 
-If the `type` of this verified identity is `cawg.web_site`, the `credentialSubject.uri` property MUST be present and must be the primary web URI for the _<<_named_actor,named actor’s>>_ web site as validated by the _<<_identity_claims_aggregator,identity claims aggregator>>._
+If the `type` of this verified identity is `cawg.web_site`, the `verifiedIdentities[].uri` property MUST be present and must be the primary web URI for the _<<_named_actor,named actor’s>>_ web site as validated by the _<<_identity_claims_aggregator,identity claims aggregator>>._
 
-If the `type` of this verified identity is `cawg.social_media`, it is RECOMMENDED that the `credentialSubject.uri` be the primary web URI for the _<<_named_actor,named actor’s>>_ social media account.
+If the `type` of this verified identity is `cawg.social_media`, it is RECOMMENDED that the `verifiedIdentities[].uri` be the primary web URI for the _<<_named_actor,named actor’s>>_ social media account.
 
-IMPORTANT: The presence of the `credentialSubject.uri` property SHOULD NOT be construed as a representation that the entirety of content available at any future time at that URI is attested to by the _<<_named_actor,named actor>>,_ but rather that there was a demonstrable relationship between the _<<_named_actor,named actor>>_ and the URI at the stated time of verification.
+IMPORTANT: The presence of the `verifiedIdentities[].uri` property SHOULD NOT be construed as a representation that the entirety of content available at any future time at that URI is attested to by the _<<_named_actor,named actor>>,_ but rather that there was a demonstrable relationship between the _<<_named_actor,named actor>>_ and the URI at the stated time of verification.
 (See xref:vc-credentialsubject-verifiedidentity-verifiedat[].)
 
 [#vc-credentialsubject-verifiedidentity-method]
 ====== Identity verification method
 
-The `credentialSubject.method` property is OPTIONAL.
+The `verifiedIdentities[].method` property is OPTIONAL.
 If present, it MUST be a non-empty string that defines the method by which the _<<_identity_assertion_generator,identity assertion generator>>_ contacted the _<<_identity_provider,identity provider>>_ to obtain the verification.
 This specification defines the following values which _<<_identity_assertion_consumer,identity assertion consumers>>_ SHOULD be prepared to accept:
 
@@ -231,14 +206,14 @@ The _<<_identity_claims_aggregator,identity claims aggregator>>_ received and re
 
 |=======================
 
-Other string values MAY be used in `credentialSubject.method`, subject to restrictions described in xref:_labels[xrefstyle=full].
+Other string values MAY be used in `verifiedIdentities[].method`, subject to restrictions described in xref:_labels[xrefstyle=full].
 
 The examples provided here are non-normative, but are intended to demonstrate the kind of procedures described by each method type.
 
 [#vc-credentialsubject-verifiedidentity-verifiedat]
 ====== Identity verification date
 
-The `credentialSubject.verifiedAt` MUST be present and MUST be a valid date-time as specified by link:https://datatracker.ietf.org/doc/html/rfc3339[RFC 3339].
+The `verifiedIdentities[].verifiedAt` MUST be present and MUST be a valid date-time as specified by link:https://datatracker.ietf.org/doc/html/rfc3339[RFC 3339].
 It represents the earlier of the following:
 
 * The date and time when the relationship between the _<<_named_actor,named actor>>_ and the _<<_identity_provider,identity provider>>_ was verified by the _<<_identity_assertion_generator,identity assertion generator>>._
@@ -247,21 +222,21 @@ It represents the earlier of the following:
 [#vc-credentialsubject-verifiedidentity-provider]
 ====== Identity provider details
 
-The `credentialSubject.provider` property MUST be an object and MUST be present.
+The `verifiedIdentities[].provider` property MUST be an object and MUST be present.
 It contains details about the _<<_identity_provider,identity provider>>_ and the identity verification process.
 This specification mentions at least two properties that MAY be used to represent the _<<_named_actor,named actor’s>>_ verification details: `id` and `name`.
 
 [#vc-credentialsubject-verifiedidentity-provider-id]
 Identity provider ID::
-The `credentialSubject.provider.id` SHOULD be present.
+The `verifiedIdentities[].provider.id` SHOULD be present.
 If present, it MUST be a valid URI that contains information about the _<<_identity_provider,identity provider>>._
 This SHOULD NOT be confused with any information about the _<<_named_actor,named actor>>_ itself.
 It is RECOMMENDED that this resolve to a xref:_w3c_decentralized_identifier_document[xrefstyle=full] if one is available.
 
 [#vc-credentialsubject-verifiedidentity-provider-name]
 Identity provider name::
-The `credentialSubject.provider.name` MUST be present and MUST be a _<<_natural_language_string,natural language string>>._
-The `credentialSubject.provider.name` property is the name of the _<<_identity_provider,identity provider>>._
+The `verifiedIdentities[].provider.name` MUST be present and MUST be a _<<_natural_language_string,natural language string>>._
+The `verifiedIdentities[].provider.name` property is the name of the _<<_identity_provider,identity provider>>._
 
 ===== Binding to C2PA asset
 
