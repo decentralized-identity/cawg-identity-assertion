@@ -11,7 +11,7 @@ include::partial$abstract.adoc[]
 
 [WARNING]
 =====
-This is a public working draft proposal that adds support for W3C Verifiable Credentials and Verifaible Presentations to the CAWG identity assertion.
+This is a public working draft proposal that adds support for W3C Verifiable Credentials and Verifiable Presentations to the CAWG identity assertion.
 All content in this draft should be considered speculative and subject to change at any time.
 =====
 
